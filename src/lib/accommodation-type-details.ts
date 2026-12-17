@@ -350,6 +350,16 @@ const tableKeys = [
 type BooleanKey = (typeof booleanKeys)[number]
 type NumberKey = (typeof numberKeys)[number]
 type TableKey = (typeof tableKeys)[number]
+type DetailKey = (typeof allTypeDetailKeys)[number]
+type StringDetailKey = Exclude<DetailKey, BooleanKey | NumberKey | TableKey>
+
+function isStringDetailKey(key: DetailKey): key is StringDetailKey {
+  return !(
+    (booleanKeys as readonly string[]).includes(key) ||
+    (numberKeys as readonly string[]).includes(key) ||
+    (tableKeys as readonly string[]).includes(key)
+  )
+}
 
 export type RoomCapacityFormRow = { label: string; capacity: string }
 export type TimeRangeFormRow = { title: string; startTime: string; endTime: string }
@@ -399,13 +409,7 @@ export function emptyTypeDetailFormValues(): TypeDetailFormValues {
   next.husseiniehCeremonyHours = []
   next.mosqueBanHours = []
   for (const key of allTypeDetailKeys) {
-    if (
-      booleanKeys.includes(key as BooleanKey) ||
-      numberKeys.includes(key as NumberKey) ||
-      tableKeys.includes(key as TableKey)
-    ) {
-      continue
-    }
+    if (!isStringDetailKey(key)) continue
     next[key] = ''
   }
   return next
@@ -447,13 +451,7 @@ export function typeDetailFormValuesFrom(
   next.husseiniehCeremonyHours = asTimeRangeRows(initial.husseiniehCeremonyHours)
   next.mosqueBanHours = asTimeRangeRows(initial.mosqueBanHours)
   for (const key of allTypeDetailKeys) {
-    if (
-      booleanKeys.includes(key as BooleanKey) ||
-      numberKeys.includes(key as NumberKey) ||
-      tableKeys.includes(key as TableKey)
-    ) {
-      continue
-    }
+    if (!isStringDetailKey(key)) continue
     const value = initial[key]
     next[key] = value == null ? '' : String(value)
   }

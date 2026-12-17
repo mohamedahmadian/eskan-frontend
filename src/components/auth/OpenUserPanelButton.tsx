@@ -11,12 +11,14 @@ export function OpenUserPanelButton({
   userId,
   status,
   iconOnly = false,
+  variant: variantProp,
   label: labelProp,
   className = '',
 }: {
   userId: string
   status?: UserStatus | null
   iconOnly?: boolean
+  variant?: 'primary' | 'soft' | 'ghost'
   label?: string
   className?: string
 }) {
@@ -46,7 +48,7 @@ export function OpenUserPanelButton({
   return (
     <Button
       type="button"
-      variant={iconOnly ? 'ghost' : 'soft'}
+      variant={variantProp ?? (iconOnly ? 'ghost' : 'soft')}
       icon={iconOnly}
       className={className}
       disabled={pending || inactive}

@@ -13,16 +13,14 @@ import {
   Phone,
   Share2,
   Tent,
-  Ticket,
   UserRound,
   type LucideIcon,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { CopyableDigits } from '../../components/ui/CopyableDigits'
-import { DateText, YearEquivalents } from '../../components/ui/DateText'
 import {
   Button,
   EntityNameSubtitle,
@@ -33,38 +31,17 @@ import {
   listShellClassName,
 } from '../../components/ui/Form'
 import { FormCardHeaderDecor } from '../../components/ui/FormLayout'
-import {
-  ActionsTh,
-  EntityRowActions,
-  PaginationBar,
-  SortableTh,
-  TableCard,
-  actionsColClassName,
-} from '../../components/ui/ListControls'
+import { EntityRowActions } from '../../components/ui/ListControls'
 import { placementPanelClassName } from '../../components/ui/placementTab'
 import { useConfirmDelete } from '../../hooks/useConfirmDelete'
-import { useListParams } from '../../hooks/useListParams'
-import { useListSort } from '../../hooks/useListSort'
 import { useAuth } from '../../auth/AuthProvider'
 import { api } from '../../lib/api'
 import { currentPersianYear, formatNumber, localizeDigits } from '../../lib/datetime'
 import { useGeoName } from '../../lib/geo'
 import { isAdmin } from '../../lib/roles'
-import type {
-  Caravan,
-  CaravanPilgrimageHistoryItem,
-  CaravanStayPlacement,
-  Paginated,
-} from '../../types/app'
+import type { Caravan, CaravanStayPlacement } from '../../types/app'
 import { AccommodationImagesGallery } from '../accommodations/AccommodationImagesField'
-import { HeadcountPills } from '../reservations/HeadcountPills'
-import { ReservationCodeBadge } from '../reservations/ReservationCodeBadge'
-import { ReservationStatusBadge } from '../reservations/ReservationStatusBadge'
-import {
-  createWizardPath,
-  isOwnerCreateDraft,
-  listHeadcount,
-} from '../reservations/reservation-steps'
+import { CaravanFilesTab } from './CaravanFilesTab'
 import { CaravanStatusBadge } from './CaravanStatusBadge'
 import { CaravanTabNav, caravanTabs, type CaravanTab } from './CaravanTabs'
 
@@ -96,10 +73,7 @@ export function CaravanDetailPage() {
   const { confirmDelete } = useConfirmDelete()
   const fromMine = useLocation().pathname.startsWith('/my-caravans')
   const listPath = fromMine ? '/my-caravans' : '/caravans'
-  const reservationBase = fromMine ? '/my-reservations' : '/reservations'
   const [tab, setTab] = useState<CaravanTab>('basic')
-  const { page, setPage, searchParams, setParams } = useListParams()
-  const { sortBy, sortDir, sortParams, onSort } = useListSort(searchParams, setParams)
   const query = useQuery({
     queryKey: ['caravan', id],
     enabled: Boolean(id),
@@ -119,19 +93,6 @@ export function CaravanDetailPage() {
     },
   })
   const stays = placementsQuery.data?.items ?? []
-  const filesQuery = useQuery({
-    queryKey: ['caravan', id, 'pilgrimage-history', page, sortBy, sortDir],
-    enabled: Boolean(id) && tab === 'files',
-    placeholderData: keepPreviousData,
-    queryFn: async () => {
-      const { data } = await api.get<Paginated<CaravanPilgrimageHistoryItem>>(
-        `/caravans/${id}/pilgrimage-history`,
-        { params: { page, ...sortParams } },
-      )
-      return data
-    },
-  })
-  const files = filesQuery.data?.items ?? []
 
   const caravan = query.data
   if (!caravan) {
@@ -355,115 +316,7 @@ export function CaravanDetailPage() {
           </section>
           ) : null}
 
-          {tab === 'files' ? (
-            <section className="space-y-4">
-              <SectionTitle icon={Ticket}>{t('caravans.tabs.files')}</SectionTitle>
-              <TableCard
-                loading={filesQuery.isLoading}
-                empty={t('caravans.filesEmpty')}
-                hasRows={files.length > 0}
-              >
-                <table className="w-full text-sm">
-                  <thead className="bg-cream-50 text-ink-700">
-                    <tr>
-                      <SortableTh
-                        column="code"
-                        label={t('reservations.code')}
-                        sortBy={sortBy}
-                        sortDir={sortDir}
-                        onSort={onSort}
-                      />
-                      <SortableTh
-                        column="year"
-                        label={t('reservations.year')}
-                        sortBy={sortBy}
-                        sortDir={sortDir}
-                        onSort={onSort}
-                        align="center"
-                      />
-                      <SortableTh
-                        column="stayStartDate"
-                        label={t('reservations.stayStartDateShort')}
-                        sortBy={sortBy}
-                        sortDir={sortDir}
-                        onSort={onSort}
-                      />
-                      <SortableTh
-                        column="totalCount"
-                        label={t('reservations.totalCount')}
-                        sortBy={sortBy}
-                        sortDir={sortDir}
-                        onSort={onSort}
-                      />
-                      <SortableTh
-                        column="status"
-                        label={t('reservations.status')}
-                        sortBy={sortBy}
-                        sortDir={sortDir}
-                        onSort={onSort}
-                      />
-                      <ActionsTh />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {files.map((item) => {
-                      const headcount = listHeadcount(item)
-                      const viewTo = isOwnerCreateDraft(item)
-                        ? createWizardPath(item.id, reservationBase)
-                        : `${reservationBase}/${item.id}`
-                      return (
-                        <tr key={item.id} className="border-t border-line">
-                          <td className="px-4 py-3">
-                            <ReservationCodeBadge code={item.code} size="md" />
-                          </td>
-                          <td className="px-4 py-3 text-center">
-                            <div className="space-y-0.5">
-                              <div>{n(item.year)}</div>
-                              <YearEquivalents year={item.year} stacked />
-                            </div>
-                          </td>
-                          <td className="px-4 py-3">
-                            {item.stayStartDate ? (
-                              <DateText value={item.stayStartDate} />
-                            ) : (
-                              empty
-                            )}
-                          </td>
-                          <td className="px-4 py-3">
-                            <HeadcountPills
-                              type={item.type}
-                              male={headcount.male}
-                              female={headcount.female}
-                              total={headcount.total}
-                              format={n}
-                              maleLabel={t('caravans.countMale')}
-                              femaleLabel={t('caravans.countFemale')}
-                              totalLabel={t('reservations.countTotal')}
-                              stacked
-                            />
-                          </td>
-                          <td className="px-4 py-3">
-                            <ReservationStatusBadge status={item.status} />
-                          </td>
-                          <td className={actionsColClassName}>
-                            <EntityRowActions viewTo={viewTo} />
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </TableCard>
-              {filesQuery.data ? (
-                <PaginationBar
-                  page={filesQuery.data.page}
-                  pageSize={filesQuery.data.pageSize}
-                  total={filesQuery.data.total}
-                  onPageChange={setPage}
-                />
-              ) : null}
-            </section>
-          ) : null}
+          {tab === 'files' ? <CaravanFilesTab caravanId={caravan.id} /> : null}
 
           {tab === 'extra' ? (
           <section>

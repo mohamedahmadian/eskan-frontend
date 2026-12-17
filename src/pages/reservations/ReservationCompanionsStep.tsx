@@ -18,7 +18,6 @@ import {
   UserRoundCog,
   Users,
   Venus,
-  X,
   type LucideIcon,
 } from "lucide-react";
 import {

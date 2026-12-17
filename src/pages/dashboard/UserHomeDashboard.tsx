@@ -391,9 +391,7 @@ export function UserHomeDashboard() {
               {t('dashboard.welcomeUser', { name: user?.fullName ?? '' })}
             </h2>
             {showPilgrim || showHonorary ? <RoleBadges roles={user?.roles} /> : null}
-            {showPilgrimHome ? (
-              <p className="mt-1 text-sm text-ink-500">{t('dashboard.pilgrimWelcome')}</p>
-            ) : (
+            {!showPilgrimHome ? (
               <p className="mt-1 text-sm text-ink-500">
                 {t(
                   showHonorary && !showManager
@@ -401,7 +399,7 @@ export function UserHomeDashboard() {
                     : 'dashboard.userSubtitle',
                 )}
               </p>
-            )}
+            ) : null}
           </div>
           <WelcomeIdentityBadges />
         </div>
@@ -501,6 +499,12 @@ export function UserHomeDashboard() {
           reservationId={managerFile.id}
           caravanId={managerFile.caravan.id}
           fileCode={managerFile.code}
+          fileStatus={managerFile.status}
+          fileTo={
+            isOwnerCreateDraft(managerFile)
+              ? createWizardPath(managerFile.id)
+              : `/my-reservations/${managerFile.id}`
+          }
         />
       ) : null}
 

@@ -17,7 +17,7 @@ export function ReservationCodeBadge({
   className = '',
 }: {
   code?: string | null
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'sm' | 'md' | 'lg' | 'xl'
   highlighted?: boolean
   className?: string
 }) {
@@ -26,11 +26,13 @@ export function ReservationCodeBadge({
     sm: 'gap-1 rounded-xl px-2 py-0.5 text-xs',
     md: 'gap-1.5 rounded-xl px-2.5 py-1 text-sm',
     lg: 'gap-2 rounded-2xl px-3 py-1.5 text-base sm:text-lg',
+    xl: 'gap-2.5 rounded-2xl px-5 py-3 text-2xl tracking-[0.14em] sm:text-3xl',
   }
   const icons = {
     sm: 'size-3',
     md: 'size-3.5',
     lg: 'size-5',
+    xl: 'size-6',
   }
   return (
     <span

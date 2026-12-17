@@ -34,6 +34,7 @@ export const formCardBodyClassName = 'space-y-4 p-5 sm:p-6'
  */
 export function FormCard({
   icon,
+  iconContent,
   title,
   subtitle,
   chips,
@@ -43,6 +44,8 @@ export function FormCard({
   className = '',
 }: {
   icon: LucideIcon
+  /** Replaces the default header icon (e.g. a profile photo). */
+  iconContent?: ReactNode
   title: ReactNode
   subtitle?: ReactNode
   chips?: ReactNode
@@ -71,6 +74,7 @@ export function FormCard({
     >
       <FormCardHeader
         icon={icon}
+        iconContent={iconContent}
         title={title}
         subtitle={subtitle}
         chips={chips}
@@ -100,6 +104,7 @@ export function FormCardHeaderDecor() {
 
 export function FormCardHeader({
   icon: Icon,
+  iconContent,
   title,
   subtitle,
   chips,
@@ -109,6 +114,7 @@ export function FormCardHeader({
   leading,
 }: {
   icon: LucideIcon
+  iconContent?: ReactNode
   title: ReactNode
   subtitle?: ReactNode
   chips?: ReactNode
@@ -143,8 +149,8 @@ export function FormCardHeader({
       >
         <div className="flex min-w-0 flex-1 items-center gap-3">
           {leading}
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-teal-500 text-white shadow-[0_10px_22px_rgba(46,189,182,0.32)]">
-            <Icon className="size-6" aria-hidden />
+          <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-teal-500 text-white shadow-[0_10px_22px_rgba(46,189,182,0.32)]">
+            {iconContent ?? <Icon className="size-6" aria-hidden />}
           </span>
           <div className="min-w-0 flex-1">
             <Heading className={titleClass}>{title}</Heading>

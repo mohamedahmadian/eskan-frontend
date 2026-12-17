@@ -39,6 +39,7 @@ import {
   CaravanManagerPicker,
   type CaravanManagerChoice,
 } from './CaravanManagerPicker'
+import { CaravanFilesTab } from './CaravanFilesTab'
 import { CaravanTabNav, caravanTabs, type CaravanTab } from './CaravanTabs'
 
 export type CaravanPayload = {
@@ -55,7 +56,7 @@ export type CaravanPayload = {
   bale: string | null
   telegram: string | null
   instagram: string | null
-  status: CaravanStatus
+  status?: CaravanStatus
 }
 
 type ManagerOption = CaravanManagerChoice
@@ -174,6 +175,7 @@ export function CaravanForm({
     initial?.status ?? caravanStatuses.ACTIVE,
   )
   const geoTouchedRef = useRef(Boolean(initial?.cityId))
+  const formTabs: CaravanTab[] = initial ? [...caravanTabs, 'files'] : [...caravanTabs]
 
   function applyGeoFromProfile(
     nextCountryId?: string | null,
@@ -248,7 +250,7 @@ export function CaravanForm({
         bale: emptyToNull(bale),
         telegram: emptyToNull(telegram),
         instagram: emptyToNull(instagram),
-        status,
+        ...(selectManager ? { status } : {}),
         ...(!initial
           ? {
               managerUserId: resolvedManagerId || null,
@@ -272,7 +274,8 @@ export function CaravanForm({
       subtitle={initial ? undefined : t('caravans.createSubtitle')}
     >
     <div className="space-y-4 p-5 sm:p-6">
-      <CaravanTabNav tab={tab} tabs={[...caravanTabs]} onChange={setTab} />
+      <CaravanTabNav tab={tab} tabs={formTabs} onChange={setTab} />
+      {tab === 'files' && initial ? <CaravanFilesTab caravanId={initial.id} /> : null}
       <AppForm
         onSubmit={submit}
         onInvalid={(event) => {
@@ -385,7 +388,7 @@ export function CaravanForm({
             />
           ) : null}
 
-          {initial ? (
+          {initial && selectManager ? (
             <FormField icon={ToggleRight} label={t('caravans.status')} htmlFor="status">
               <SearchSelect
                 id="status"

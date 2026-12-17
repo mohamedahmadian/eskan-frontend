@@ -2355,6 +2355,10 @@ export type CaravanManagerLookup = {
   caravans: IssuedLicenseCaravan[];
 };
 
+export type CaravanManagerLookupResult = {
+  items: CaravanManagerLookup[];
+};
+
 export type Supplier = {
   id: string;
   name: string;
@@ -3452,6 +3456,8 @@ export type ReceptionVisit = {
   year: number;
   type: ReservationType;
   status: ReservationStatus;
+  completedAt: string | null;
+  placementStatus: PlacementStatus;
   stayStartDate: string | null;
   stayEndDate: string | null;
   walkingStartDate: string | null;

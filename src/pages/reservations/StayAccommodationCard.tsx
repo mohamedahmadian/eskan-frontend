@@ -32,6 +32,11 @@ import type {
   ReservationStayAccommodation,
   UserGender,
 } from '../../types/app'
+import {
+  StayAccommodationShareActions,
+  buildStayPlaceSmsBody,
+} from './ReservationPlacementSms'
+import type { SmsBodyTemplate } from '../../components/sms/SmsPreviewModal'
 
 type StayTone = 'teal' | 'mint'
 
@@ -401,6 +406,9 @@ export function StayAccommodationDetailsModal({
   manager,
   oppositeLabel,
   oppositeDistance,
+  smsPhone,
+  smsGender,
+  smsTemplates,
   onClose,
 }: {
   place: ReservationStayAccommodation
@@ -409,6 +417,9 @@ export function StayAccommodationDetailsModal({
   manager: { name: string | null; phone: string | null } | null
   oppositeLabel?: string
   oppositeDistance?: string
+  smsPhone?: string
+  smsGender?: UserGender
+  smsTemplates?: SmsBodyTemplate[]
   onClose: () => void
 }) {
   const { t, i18n } = useTranslation()
@@ -420,6 +431,7 @@ export function StayAccommodationDetailsModal({
   const lng = place.longitude
   const hasPoint =
     lat != null && lng != null && Number.isFinite(lat) && Number.isFinite(lng)
+  const showShare = smsPhone != null
 
   return (
     <AppModal
@@ -498,6 +510,17 @@ export function StayAccommodationDetailsModal({
             pendingLabel={t('reservations.placementMapPending')}
           />
         </div>
+        {showShare ? (
+          <div className="shrink-0 border-t border-teal-100 bg-white px-4 py-3 sm:px-5">
+            <StayAccommodationShareActions
+              appearance="buttons"
+              phone={smsPhone ?? ''}
+              body={buildStayPlaceSmsBody(place, t, smsGender)}
+              templates={smsTemplates}
+              previewZClassName="z-[90]"
+            />
+          </div>
+        ) : null}
     </AppModal>
   )
 }

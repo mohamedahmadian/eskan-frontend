@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChartColumn, Eye, FileCode2 } from 'lucide-react'
+import { ChartColumn, Eye, FileCode2, MessageSquare } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { localizeDigits } from '../../lib/datetime'
@@ -13,7 +13,7 @@ import {
   actionsColClassName,
 } from '../../components/ui/ListControls'
 import { Button, PageHeader, listShellClassName } from '../../components/ui/Form'
-import { FormCard, FormEmptyHint } from '../../components/ui/FormLayout'
+import { FormCard, FormEmptyHint, FormSectionTitle } from '../../components/ui/FormLayout'
 import { useListParams } from '../../hooks/useListParams'
 import { api } from '../../lib/api'
 import type { SmsMessage } from '../../lib/sms'
@@ -137,31 +137,38 @@ function SmsProviderResponseModal({
   const { t } = useTranslation()
   const name = item.recipientName?.trim() || '—'
   const phone = localizeDigits(item.phone, locale)
+  const body = item.body.trim()
   const response = item.providerResponse?.trim()
+  const boxClassName =
+    'whitespace-pre-wrap break-words rounded-2xl border border-line bg-cream-50 p-4 text-sm leading-7 text-ink-800'
 
   return (
     <AppModal
       onClose={onClose}
-      ariaLabel={t('sms.providerResponse')}
+      ariaLabel={t('sms.viewTitle')}
       overlayClassName="flex items-start justify-center p-4 sm:p-6"
       className="mb-4 w-full max-w-5xl"
     >
       <FormCard
-        icon={FileCode2}
-        title={t('sms.providerResponse')}
+        icon={MessageSquare}
+        title={t('sms.viewTitle')}
         subtitle={`${name} · ${phone}`}
       >
-        <div className="max-h-[min(80vh,48rem)] overflow-y-auto p-5 sm:p-6">
-          {response ? (
-            <pre
-              className="min-h-[24rem] whitespace-pre-wrap break-all rounded-2xl border border-line bg-cream-50 p-4 text-sm leading-7 text-ink-800"
-              dir="ltr"
-            >
-              {response}
-            </pre>
-          ) : (
-            <FormEmptyHint>{t('sms.providerResponseEmpty')}</FormEmptyHint>
-          )}
+        <div className="max-h-[min(80vh,48rem)] space-y-6 overflow-y-auto p-5 sm:p-6">
+          <section>
+            <FormSectionTitle icon={MessageSquare}>{t('sms.body')}</FormSectionTitle>
+            <pre className={`${boxClassName} font-sans`}>{body || '—'}</pre>
+          </section>
+          <section>
+            <FormSectionTitle icon={FileCode2}>{t('sms.providerResponse')}</FormSectionTitle>
+            {response ? (
+              <pre className={`${boxClassName} break-all`} dir="ltr">
+                {response}
+              </pre>
+            ) : (
+              <FormEmptyHint>{t('sms.providerResponseEmpty')}</FormEmptyHint>
+            )}
+          </section>
         </div>
       </FormCard>
     </AppModal>

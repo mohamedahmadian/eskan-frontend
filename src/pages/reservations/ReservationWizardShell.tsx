@@ -64,9 +64,6 @@ export function ReservationWizardShell({
     : Math.max(0, steps.indexOf(current))
   const remaining = stopped ? 0 : Math.max(0, steps.length - currentIndex - 1)
   const completedOwnerView = audience === 'owner' && status === 'COMPLETED'
-  const visibleSteps = completedOwnerView
-    ? steps.filter((step) => step === 'complete' || step === 'placement')
-    : steps
   const stepGridClass =
     steps.length >= 7
       ? 'grid-cols-4 sm:grid-cols-7'
@@ -76,47 +73,36 @@ export function ReservationWizardShell({
         ? 'grid-cols-2 sm:grid-cols-5'
         : 'grid-cols-4'
 
+  if (completedOwnerView) {
+    return <div className="space-y-4">{children}</div>
+  }
+
   return (
     <div className="space-y-4">
       <div className={`${cardClassName} p-4`}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
-          {completedOwnerView ? null : (
-            <StepProgressChart
-              currentIndex={currentIndex}
-              total={steps.length}
-              locale={locale}
-              label={t('reservations.stepOf', {
-                current: formatNumber(currentIndex + 1, locale),
-                total: formatNumber(steps.length, locale),
-              })}
-              caption={
-                remaining > 0
-                  ? t('reservations.remainingSteps', { count: formatNumber(remaining, locale) })
-                  : undefined
-              }
-            />
-          )}
-          <ol
-            className={
-              completedOwnerView
-                ? 'flex min-w-0 w-full flex-1 flex-wrap justify-center gap-2 [&>li]:w-40'
-                : `grid min-w-0 w-full flex-1 gap-2 sm:order-first ${stepGridClass}`
+          <StepProgressChart
+            currentIndex={currentIndex}
+            total={steps.length}
+            locale={locale}
+            label={t('reservations.stepOf', {
+              current: formatNumber(currentIndex + 1, locale),
+              total: formatNumber(steps.length, locale),
+            })}
+            caption={
+              remaining > 0
+                ? t('reservations.remainingSteps', { count: formatNumber(remaining, locale) })
+                : undefined
             }
-          >
-            {visibleSteps.map((step) => (
+          />
+          <ol className={`grid min-w-0 w-full flex-1 gap-2 sm:order-first ${stepGridClass}`}>
+            {steps.map((step, index) => (
               <StepCard
                 key={step}
                 step={step}
-                index={steps.indexOf(step)}
-                hideNumber={completedOwnerView}
+                index={index}
                 locale={locale}
-                label={
-                  completedOwnerView && step === 'complete'
-                    ? t('reservations.wizard')
-                    : completedOwnerView && step === 'placement'
-                      ? t('reservations.steps.placementCompleted')
-                      : t(stepLabelKey(step, type))
-                }
+                label={t(stepLabelKey(step, type))}
                 recordedAt={stepCardDate(step, reservation)}
                 state={chipState(step, reservation, current, audience)}
                 active={viewedStep === step}
@@ -161,7 +147,6 @@ function chipState(
 function StepCard({
   step,
   index,
-  hideNumber = false,
   locale,
   label,
   recordedAt,
@@ -171,7 +156,6 @@ function StepCard({
 }: {
   step: ReservationStepCode
   index: number
-  hideNumber?: boolean
   locale: string
   label: string
   recordedAt: string | null
@@ -213,11 +197,9 @@ function StepCard({
         {state === 'done' ? <Check className="size-4" aria-hidden /> : <Icon className="size-4" aria-hidden />}
       </span>
       <span className="text-[11px] font-medium leading-5 sm:text-xs">{label}</span>
-      {hideNumber ? null : (
-        <span className={`text-base font-semibold ${numberClass}`}>
-          {formatNumber(index + 1, locale)}
-        </span>
-      )}
+      <span className={`text-base font-semibold ${numberClass}`}>
+        {formatNumber(index + 1, locale)}
+      </span>
       {recordedAt ? (
         <span className={`max-w-full text-[10px] font-medium leading-4 ${dateClass}`}>
           <DateText value={recordedAt} withTime />

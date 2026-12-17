@@ -12,7 +12,9 @@ export function useDeleteOwnerDraft() {
       message:
         kind === 'cancelled'
           ? t('reservations.confirmDeleteCancelled')
-          : t('reservations.confirmDeleteDraft'),
+          : t('reservations.confirmDeleteDraftTitle'),
+      description:
+        kind === 'cancelled' ? undefined : t('reservations.confirmDeleteDraft'),
       successMessage:
         kind === 'cancelled'
           ? t('reservations.cancelledDeleted')

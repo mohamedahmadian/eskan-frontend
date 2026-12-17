@@ -50,16 +50,20 @@ export function languageDir(lang: string): "rtl" | "ltr" {
 
 export function applyDocumentLanguage(lang: AppLanguage) {
   const meta = languages[lang];
-  document.documentElement.lang = lang;
-  document.documentElement.dir = meta.dir;
+  const root = document.documentElement;
+  // Rewriting dir/lang (even to the same value) can restart CSS page animations.
+  if (root.lang !== lang) root.lang = lang;
+  if (root.dir !== meta.dir) root.dir = meta.dir;
   document.title = `${i18n.t("app.name")} | ${i18n.t("app.tagline")}`;
 }
 
 export function applyUiLanguage(preferred: AppLanguage) {
   const ui = uiLanguageFor(preferred);
-  void i18n.changeLanguage(ui).then(() => {
-    applyDocumentLanguage(ui);
-  });
+  if (i18n.language !== ui) {
+    void i18n.changeLanguage(ui).then(() => {
+      applyDocumentLanguage(ui);
+    });
+  }
   applyDocumentLanguage(ui);
 }
 

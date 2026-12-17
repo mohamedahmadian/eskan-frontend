@@ -2,10 +2,12 @@ import {
   Ban,
   CalendarClock,
   CircleX,
-  Hash,
+  ClipboardCheck,
+  HeartHandshake,
   Hourglass,
   MessageSquareWarning,
   RotateCcw,
+  Send,
   ShieldAlert,
   Timer,
   Ticket,
@@ -25,7 +27,6 @@ import {
   cardClassName,
   listShellClassName,
 } from "../../components/ui/Form";
-import { CopyableDigits } from "../../components/ui/CopyableDigits";
 import { DateText } from "../../components/ui/DateText";
 import { confirmToast } from "../../components/ui/confirmToast";
 import { api, getApiErrorMessage } from "../../lib/api";
@@ -51,6 +52,7 @@ import { ReservationTravelSummary } from "./ReservationTravelSummary";
 import { ReservationWizardShell } from "./ReservationWizardShell";
 import { InsuranceStep } from "./ReservationInsuranceStep";
 import { ReservationPermitPanel } from "./ReservationPermitPanel";
+import { ReservationCodeBadge } from "./ReservationCodeBadge";
 import { ReservationTitleMeta } from "./ReservationSectionHeader";
 
 export function ReservationWizardPage() {
@@ -130,7 +132,6 @@ export function ReservationWizardPage() {
     <div className={listShellClassName}>
       <PageHeader
         icon={Ticket}
-        stackAction="always"
         title={`${t("reservations.wizard")} ${formatNumber(reservation.year, locale)}`}
         subtitle={
           <ReservationTitleMeta
@@ -263,7 +264,7 @@ function ActiveStep({
       />
     );
   }
-  if (active === "placement") {
+  if (active === "placement" && reservation.status !== "COMPLETED") {
     return <ReservationPlacementStep reservation={reservation} />;
   }
   return <ReservationCompleteSummary reservation={reservation} />;
@@ -463,43 +464,45 @@ function ReviewWaitingBanner({
   const { t, i18n } = useTranslation();
   const locale = i18n.language.split("-")[0] ?? "fa";
   const elapsed = reviewWaitElapsedLabel(submittedAt, locale, t);
+  const points = [
+    { icon: Send, text: t("reservations.reviewWaiting") },
+    { icon: ClipboardCheck, text: t("reservations.reviewWaitingContinue") },
+    { icon: HeartHandshake, text: t("reservations.reviewWaitingBenefits") },
+  ] as const;
 
   return (
     <aside
-      className="mb-4 rounded-2xl border border-gold-300 bg-gradient-to-e from-gold-50 via-white to-white px-3.5 py-3 shadow-[0_6px_16px_rgba(232,184,58,0.12)]"
+      className="mb-4 rounded-2xl border border-teal-200 bg-gradient-to-e from-teal-50 via-white to-white px-4 py-3 shadow-[0_6px_16px_rgba(46,189,182,0.1)]"
       role="status"
     >
       <div className="flex items-start gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gold-500 text-white shadow-[0_6px_14px_rgba(196,146,26,0.28)]">
-          <Hourglass className="size-5" aria-hidden />
+        <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-teal-500 text-white shadow-[0_6px_14px_rgba(46,189,182,0.28)]">
+          <Hourglass className="size-4" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-gold-700">
-            {t("reservations.statuses.PENDING_MANAGEMENT_REVIEW")}
-          </p>
-          <div className="mt-1 space-y-2 text-xs leading-6 text-ink-600">
-            <p>{t("reservations.reviewWaiting")}</p>
-            <p>{t("reservations.reviewWaitingContinue")}</p>
-            <p>{t("reservations.reviewWaitingBenefits")}</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-bold text-teal-800">
+              {t("reservations.statuses.PENDING_MANAGEMENT_REVIEW")}
+            </p>
+            <ReservationCodeBadge code={code} size="lg" highlighted />
           </div>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
-            <span className="inline-flex items-center gap-1.5 text-xs text-ink-800">
-              <Hash
-                className="size-3.5 shrink-0 text-gold-600"
-                aria-hidden
-              />
-              <span className="text-ink-500">
-                {t("reservations.fileCode")} :
-              </span>
-              <span className="font-semibold">
-                <CopyableDigits value={code} />
-              </span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-xs text-ink-800">
-              <CalendarClock
-                className="size-3.5 shrink-0 text-gold-600"
-                aria-hidden
-              />
+          <ul className="mt-2 space-y-1">
+            {points.map((item) => {
+              const Icon = item.icon;
+              return (
+                <li key={item.text} className="flex items-start gap-2">
+                  <Icon
+                    className="mt-0.5 size-3.5 shrink-0 text-teal-600"
+                    aria-hidden
+                  />
+                  <p className="text-xs leading-5 text-ink-600">{item.text}</p>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-800">
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarClock className="size-3.5 shrink-0 text-teal-600" aria-hidden />
               <span className="text-ink-500">
                 {t("reservations.reviewSubmittedAt")}
               </span>
@@ -508,11 +511,8 @@ function ReviewWaitingBanner({
               </span>
             </span>
             {elapsed ? (
-              <span className="inline-flex items-center gap-1.5 text-xs text-ink-800">
-                <Timer
-                  className="size-3.5 shrink-0 text-gold-600"
-                  aria-hidden
-                />
+              <span className="inline-flex items-center gap-1.5">
+                <Timer className="size-3.5 shrink-0 text-teal-600" aria-hidden />
                 <span className="text-ink-500">
                   {t("reservations.reviewElapsed")}
                 </span>

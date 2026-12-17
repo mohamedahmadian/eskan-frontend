@@ -1,7 +1,9 @@
 import {
   ArrowRightLeft,
+  BadgeCheck,
   Building2,
   Check,
+  Hash,
   Hourglass,
   Info,
   LayoutGrid,
@@ -47,6 +49,7 @@ import {
   buildMashhadPlacementSmsBody,
   reservationSmsPhone,
 } from "./ReservationPlacementSms";
+import { ReservationCodeBadge } from "./ReservationCodeBadge";
 import { PlacementStatusBadge } from "./ReservationStatusBadge";
 
 type StayTone = "teal" | "mint";
@@ -606,9 +609,11 @@ function SocialTile({
 export function ReservationPlacementStep({
   reservation,
   footer,
+  embedded = false,
 }: {
   reservation: Reservation;
   footer?: ReactNode;
+  embedded?: boolean;
 }) {
   const { t } = useTranslation();
   const mashhad = showMashhadPlacement(reservation);
@@ -622,6 +627,7 @@ export function ReservationPlacementStep({
         : mashhad
           ? "mashhad"
           : "route";
+  const showStayTabs = embedded ? mashhad && route : mashhad || route;
   const tabs = [
     {
       id: "mashhad" as const,
@@ -639,54 +645,59 @@ export function ReservationPlacementStep({
 
   return (
     <div className="space-y-4">
-      <nav className={`px-3 py-3 sm:px-4 ${cardClassName}`} role="tablist">
-        <div className="mx-auto flex w-full max-w-lg items-start">
-          {tabs.map((item, index) => {
-            const Icon = item.icon;
-            const active = shownTab === item.id;
-            return (
-              <div key={item.id} className="relative flex min-w-0 flex-1 flex-col items-center">
-                {index < tabs.length - 1 ? (
-                  <span className="absolute top-[31px] start-1/2 z-0 h-0.5 w-full bg-teal-200" aria-hidden />
-                ) : null}
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  disabled={!item.enabled}
-                  onClick={() => setTab(item.id)}
-                  className={`group relative z-10 flex w-full flex-col items-center gap-1.5 focus-visible:outline-none ${
-                    item.enabled ? "cursor-pointer" : "cursor-not-allowed"
-                  }`}
-                >
-                  <span
-                    className={`flex size-16 items-center justify-center rounded-full border-2 transition-[box-shadow,border-color,background-color] duration-200 group-focus-visible:ring-2 group-focus-visible:ring-teal-400 group-focus-visible:ring-offset-2 ${
-                      !item.enabled
-                        ? "border-line bg-cream-50 text-ink-300"
-                        : active
-                          ? "border-teal-500 bg-teal-500 text-white shadow-[0_4px_12px_rgba(46,189,182,0.28)] ring-4 ring-teal-100"
-                          : "border-teal-200 bg-white text-teal-700"
+      {reservation.status === "COMPLETED" && !embedded ? (
+        <PlacementFileCompleteBanner code={reservation.code} />
+      ) : null}
+      {showStayTabs ? (
+        <nav className={`px-3 py-3 sm:px-4 ${embedded ? "" : cardClassName}`} role="tablist">
+          <div className="mx-auto flex w-full max-w-lg items-start">
+            {tabs.map((item, index) => {
+              const Icon = item.icon;
+              const active = shownTab === item.id;
+              return (
+                <div key={item.id} className="relative flex min-w-0 flex-1 flex-col items-center">
+                  {index < tabs.length - 1 ? (
+                    <span className="absolute top-[31px] start-1/2 z-0 h-0.5 w-full bg-teal-200" aria-hidden />
+                  ) : null}
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    disabled={!item.enabled}
+                    onClick={() => setTab(item.id)}
+                    className={`group relative z-10 flex w-full flex-col items-center gap-1.5 focus-visible:outline-none ${
+                      item.enabled ? "cursor-pointer" : "cursor-not-allowed"
                     }`}
                   >
-                    <Icon className="size-6" aria-hidden />
-                  </span>
-                  <span
-                    className={`px-1 text-center text-[11px] leading-4 ${
-                      !item.enabled
-                        ? "text-ink-400"
-                        : active
-                          ? "font-semibold text-teal-700"
-                          : "text-ink-600"
-                    }`}
-                  >
-                    {item.label}
-                  </span>
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      </nav>
+                    <span
+                      className={`flex size-16 items-center justify-center rounded-full border-2 transition-[box-shadow,border-color,background-color] duration-200 group-focus-visible:ring-2 group-focus-visible:ring-teal-400 group-focus-visible:ring-offset-2 ${
+                        !item.enabled
+                          ? "border-line bg-cream-50 text-ink-300"
+                          : active
+                            ? "border-teal-500 bg-teal-500 text-white shadow-[0_4px_12px_rgba(46,189,182,0.28)] ring-4 ring-teal-100"
+                            : "border-teal-200 bg-white text-teal-700"
+                      }`}
+                    >
+                      <Icon className="size-6" aria-hidden />
+                    </span>
+                    <span
+                      className={`px-1 text-center text-[11px] leading-4 ${
+                        !item.enabled
+                          ? "text-ink-400"
+                          : active
+                            ? "font-semibold text-teal-700"
+                            : "text-ink-600"
+                      }`}
+                    >
+                      {item.label}
+                    </span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </nav>
+      ) : null}
       {shownTab === "mashhad" && mashhad ? (
         <ReservationPlacementPanel reservation={reservation} />
       ) : null}
@@ -695,5 +706,45 @@ export function ReservationPlacementStep({
       ) : null}
       {footer}
     </div>
+  );
+}
+
+function PlacementFileCompleteBanner({ code }: { code: string | null | undefined }) {
+  const { t } = useTranslation();
+  return (
+    <aside
+      className={`relative overflow-hidden ${cardClassName}`}
+      role="status"
+    >
+      <div className="relative overflow-hidden bg-gradient-to-b from-teal-50 via-white to-mint-50 px-4 py-3.5 sm:px-5">
+        <FormCardHeaderDecor />
+        <div
+          className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-e from-teal-400 via-mint-400 to-teal-500"
+          aria-hidden
+        />
+        <div className="relative flex flex-col items-center text-center">
+          <span className="flex size-10 items-center justify-center rounded-2xl bg-teal-500 text-white shadow-[0_8px_16px_rgba(46,189,182,0.32)]">
+            <BadgeCheck className="size-5" aria-hidden />
+          </span>
+          <h2 className="mt-2 text-sm font-bold leading-6 text-ink-900 sm:text-base">
+            {t("reservations.placementFileCompleteTitle")}
+          </h2>
+          <p className="mt-0.5 text-xs leading-5 text-ink-500">
+            {t("reservations.placementFileCompleteStage")}
+          </p>
+          <div className="mt-2.5 flex items-center gap-2 rounded-2xl border border-teal-200 bg-white px-3 py-1.5 shadow-[0_4px_12px_rgba(46,189,182,0.12)]">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-500">
+              <Hash className="size-3.5 text-teal-600" aria-hidden />
+              {t("reservations.completedTrackingCode")}
+            </span>
+            {code ? (
+              <ReservationCodeBadge code={code} size="md" highlighted />
+            ) : (
+              <span className="text-sm text-ink-400">—</span>
+            )}
+          </div>
+        </div>
+      </div>
+    </aside>
   );
 }

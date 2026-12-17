@@ -1,9 +1,10 @@
-import { Building2, Hash, MapPin, Phone, Tent, UserRound, Users } from 'lucide-react'
+import { Building2, Eye, Hash, MapPin, Phone, Tent, UserRound, Users } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { toDataURL } from 'qrcode'
 import { useEffect, useMemo, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+import { Button } from '../../components/ui/Form'
 import {
   FormCard,
   FormFactTile,
@@ -14,8 +15,14 @@ import { api } from '../../lib/api'
 import { formatNumber } from '../../lib/datetime'
 import { useGeoName } from '../../lib/geo'
 import { publicAccommodationUrl } from '../../lib/public-place'
-import type { Caravan, Reservation, ReservationStayAccommodation } from '../../types/app'
+import type {
+  Caravan,
+  Reservation,
+  ReservationStatus,
+  ReservationStayAccommodation,
+} from '../../types/app'
 import { ReservationCodeBadge } from '../reservations/ReservationCodeBadge'
+import { ReservationStatusBadge } from '../reservations/ReservationStatusBadge'
 
 function StayBarcode({ accommodationId }: { accommodationId: string }) {
   const { t } = useTranslation()
@@ -97,10 +104,14 @@ export function ManagerLatestCaravanCard({
   reservationId,
   caravanId,
   fileCode,
+  fileStatus,
+  fileTo,
 }: {
   reservationId: string
   caravanId: string
   fileCode: string
+  fileStatus: ReservationStatus
+  fileTo: string
 }) {
   const { t, i18n } = useTranslation()
   const locale = i18n.language.split('-')[0] ?? 'fa'
@@ -123,6 +134,7 @@ export function ManagerLatestCaravanCard({
 
   const caravan = caravanQuery.data
   const reservation = reservationQuery.data
+  const status = reservation?.status ?? fileStatus
   const stays = useMemo(() => {
     const map = new Map<string, { place: ReservationStayAccommodation; genders: string[] }>()
     for (const item of reservation?.allocations ?? []) {
@@ -146,30 +158,51 @@ export function ManagerLatestCaravanCard({
   const male = reservation?.maleCount ?? 0
   const female = reservation?.femaleCount ?? 0
   const total = reservation?.totalCount ?? male + female
-  const detailPath = `/my-caravans/${caravanId}`
 
-  function openDetail(event: MouseEvent<HTMLDivElement>) {
+  function openFile() {
+    navigate(fileTo)
+  }
+
+  function onCardClick(event: MouseEvent<HTMLDivElement>) {
     if ((event.target as HTMLElement).closest('button, a, input, textarea, select')) return
     if (window.getSelection()?.toString()) return
-    navigate(detailPath)
+    openFile()
   }
 
   return (
     <div
       role="link"
       tabIndex={0}
-      aria-label={caravan?.name || t('dashboard.managerLatestCaravan')}
+      aria-label={t('dashboard.managerLatestCaravan')}
       className="cursor-pointer rounded-[22px] transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500"
-      onClick={openDetail}
+      onClick={onCardClick}
       onKeyDown={(event) => {
-        if (event.key === 'Enter' && event.target === event.currentTarget) navigate(detailPath)
+        if (event.key === 'Enter' && event.target === event.currentTarget) openFile()
       }}
     >
       <FormCard
         icon={Tent}
         title={caravan?.name || t('dashboard.managerLatestCaravan')}
         subtitle={t('dashboard.managerLatestCaravan')}
-        chips={<ReservationCodeBadge code={fileCode} size="sm" />}
+        chips={
+          <>
+            <ReservationCodeBadge code={fileCode} size="sm" />
+            <ReservationStatusBadge status={status} />
+          </>
+        }
+        action={
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={(event) => {
+              event.stopPropagation()
+              openFile()
+            }}
+          >
+            <Eye className="size-4" aria-hidden />
+            {t('dashboard.viewFileDetails')}
+          </Button>
+        }
       >
         <div className={formCardBodyClassName}>
           {caravanQuery.isLoading && !caravan ? (

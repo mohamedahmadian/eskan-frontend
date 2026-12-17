@@ -24,7 +24,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { DateEquivalents, DateText } from '../../components/ui/DateText'
 import { CopyableDigits } from '../../components/ui/CopyableDigits'
 import { cardClassName } from '../../components/ui/Form'
@@ -32,11 +32,19 @@ import {
   FormCardHeaderDecor,
   FormSectionTitle as SectionTitle,
 } from '../../components/ui/FormLayout'
-import { elapsedDurationParts, formatGroupedNumber, formatNumber } from '../../lib/datetime'
+import { elapsedDurationParts, formatGroupedNumber, formatNumber, localizeDigits } from '../../lib/datetime'
 import { useGeoName } from '../../lib/geo'
 import type { Reservation } from '../../types/app'
-import { contactRoles, showSimBankRequests, stepLabelKey, workingHeadcount } from './reservation-steps'
+import {
+  contactRoles,
+  showMashhadPlacement,
+  showRoutePlacement,
+  showSimBankRequests,
+  stepLabelKey,
+  workingHeadcount,
+} from './reservation-steps'
 import { ReservationMembersGrid } from './ReservationMembersGrid'
+import { ReservationPlacementStep } from './ReservationPlacementPanel'
 import { ReservationStatusBadge } from './ReservationStatusBadge'
 import { ReservationCountMetrics } from './ReservationCountMetrics'
 import { ReservationIdentityChips } from './ReservationSectionHeader'
@@ -136,7 +144,9 @@ export function ReservationCompleteSummary({
   const durationLabel = reservation.completedAt
     ? completionDurationLabel(reservation.createdAt, reservation.completedAt, locale, t)
     : null
-  const [panel, setPanel] = useState<'file' | 'members' | 'history'>('file')
+  const showStay = showMashhadPlacement(reservation) || showRoutePlacement(reservation)
+  const stayPending = showStay && !cancelled && reservation.placementStatus !== 'PLACED'
+  const [panel, setPanel] = useState<'file' | 'members' | 'stay' | 'history'>('file')
 
   return (
     <div className="space-y-4">
@@ -191,7 +201,12 @@ export function ReservationCompleteSummary({
         </div>
       </header>
 
-      <CompleteViewTabs value={panel} onChange={setPanel} />
+      <CompleteViewTabs
+        value={panel}
+        onChange={setPanel}
+        showStay={showStay}
+        stayPending={stayPending}
+      />
 
       <div className="space-y-5 p-5 sm:p-6">
         {panel === 'members' ? (
@@ -208,6 +223,8 @@ export function ReservationCompleteSummary({
               isCaravan={reservation.type === 'CARAVAN'}
             />
           </section>
+        ) : panel === 'stay' ? (
+          <ReservationPlacementStep reservation={reservation} embedded />
         ) : panel === 'history' ? (
           <ReservationTravelHistoryCard reservationId={reservation.id} embedded />
         ) : (
@@ -226,19 +243,17 @@ export function ReservationCompleteSummary({
         ) : (
           <div className="rounded-[22px] border border-teal-100 bg-gradient-to-b from-teal-50 via-white to-mint-50 px-5 py-7 text-center shadow-[0_12px_28px_rgba(46,189,182,0.1)]">
             <p className="text-base font-semibold leading-8 text-ink-900">
-              {t('reservations.completedBodyPending')}
+              <Trans
+                i18nKey="reservations.completedBodyPending"
+                values={{ code: localizeDigits(reservation.code, locale) }}
+                components={{
+                  code: <bdi dir="ltr" className="font-bold text-teal-800" />,
+                }}
+              />
             </p>
-            <p className="mt-4 text-xs font-medium text-ink-500">
-              {t('reservations.completedTrackingCode')}
+            <p className="mt-3 text-sm font-medium leading-7 text-ink-600">
+              {t('reservations.completedBodyPendingStay')}
             </p>
-            <div className="mt-2">
-              <span className="inline-flex items-center justify-center rounded-full bg-teal-500 px-4 py-1.5 text-base font-bold tracking-wide text-white shadow-[0_8px_16px_rgba(46,189,182,0.28)]">
-                <CopyableDigits
-                  value={reservation.code}
-                  className="!text-white hover:!text-white"
-                />
-              </span>
-            </div>
           </div>
         )}
         <section>
@@ -611,26 +626,39 @@ export function ReservationCompleteSummary({
   )
 }
 
+type CompletePanel = 'file' | 'members' | 'stay' | 'history'
+
 function CompleteViewTabs({
   value,
   onChange,
+  showStay,
+  stayPending,
 }: {
-  value: 'file' | 'members' | 'history'
-  onChange: (value: 'file' | 'members' | 'history') => void
+  value: CompletePanel
+  onChange: (value: CompletePanel) => void
+  showStay?: boolean
+  stayPending?: boolean
 }) {
   const { t } = useTranslation()
-  const items = [
-    { id: 'file' as const, label: t('reservations.completeTabs.file'), icon: ScrollText },
-    { id: 'members' as const, label: t('reservations.completeTabs.members'), icon: Users },
-    { id: 'history' as const, label: t('reservations.travelHistory'), icon: Route },
+  const items: { id: CompletePanel; label: string; icon: LucideIcon }[] = [
+    { id: 'file', label: t('reservations.completeTabs.file'), icon: ScrollText },
+    { id: 'members', label: t('reservations.completeTabs.members'), icon: Users },
+    ...(showStay
+      ? [{ id: 'stay' as const, label: t('reservations.completeTabs.stay'), icon: Building2 }]
+      : []),
+    { id: 'history', label: t('reservations.travelHistory'), icon: Route },
   ]
 
   return (
     <div className="border-t border-line px-3 py-3 sm:px-4">
-      <div className="mx-auto flex w-full max-w-md items-start" role="tablist">
+      <div
+        className={`mx-auto flex w-full items-start ${showStay ? 'max-w-xl' : 'max-w-md'}`}
+        role="tablist"
+      >
         {items.map((item, index) => {
           const active = value === item.id
           const Icon = item.icon
+          const pulseStay = Boolean(stayPending && item.id === 'stay')
           return (
             <div key={item.id} className="relative flex min-w-0 flex-1 flex-col items-center">
               {index < items.length - 1 ? (
@@ -648,7 +676,7 @@ function CompleteViewTabs({
                     active
                       ? 'border-teal-500 bg-teal-500 text-white shadow-[0_4px_12px_rgba(46,189,182,0.28)] ring-4 ring-teal-100'
                       : 'border-teal-200 bg-white text-teal-700'
-                  }`}
+                  } ${pulseStay ? 'wizard-step-blink' : ''}`}
                 >
                   <Icon className="size-6" aria-hidden />
                 </span>

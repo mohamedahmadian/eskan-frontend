@@ -15,11 +15,13 @@ import { generateRepeatingDigitPassword } from '../../lib/password'
 export function SetUserPasswordModal({
   submitting,
   hasPhone,
+  zClassName = 'z-50',
   onClose,
   onSubmit,
 }: {
   submitting: boolean
   hasPhone: boolean
+  zClassName?: string
   onClose: () => void
   onSubmit: (password: string, sendSms: boolean) => Promise<void>
 }) {
@@ -45,7 +47,7 @@ export function SetUserPasswordModal({
       onClose={onClose}
       closeDisabled={submitting}
       labelledBy="set-user-password-title"
-      zClassName="z-50"
+      zClassName={zClassName}
       overlayClassName="flex items-center justify-center px-4"
       className={`w-full max-w-md p-6 ${cardClassName}`}
     >

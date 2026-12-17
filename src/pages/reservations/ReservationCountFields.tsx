@@ -7,11 +7,12 @@ import {
   Users,
   Venus,
 } from "lucide-react";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { FormField } from "../../components/ui/Form";
 import { formatNumber } from "../../lib/datetime";
-import type { ReservationType } from "../../types/app";
-import { partyMaxSize } from "./reservation-steps";
+import type { ReservationType, UserGender } from "../../types/app";
+import { leaderCountMins, partyMaxSize } from "./reservation-steps";
 import { PreviousApprovedCountsHint } from "./PreviousApprovedCountsHint";
 
 export type CountValues = {
@@ -30,6 +31,7 @@ export function ReservationCountFields({
   dual = false,
   reservationId,
   caravanMax,
+  leaderGender,
 }: {
   values: CountValues;
   onChange: (patch: Partial<CountValues>) => void;
@@ -42,12 +44,41 @@ export function ReservationCountFields({
   reservationId?: string;
   /** Cap for a newly established caravan, from reception settings. */
   caravanMax?: number;
+  /** Caravan manager / group head gender; that side cannot go below 1. */
+  leaderGender?: UserGender | null;
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language.split("-")[0] ?? "fa";
   const male = Number(values.maleCount) || 0;
   const female = Number(values.femaleCount) || 0;
+  const { maleMin, femaleMin } = leaderCountMins(type, leaderGender);
   const maxTotal = type === "CARAVAN" ? caravanMax : partyMaxSize(type);
+
+  useEffect(() => {
+    if (locked) return;
+    const patch: Partial<CountValues> = {};
+    if (male < maleMin) patch.maleCount = String(maleMin);
+    if (female < femaleMin) patch.femaleCount = String(femaleMin);
+    if (dual) {
+      if ((Number(values.requestedMaleCount) || 0) < maleMin) {
+        patch.requestedMaleCount = String(maleMin);
+      }
+      if ((Number(values.requestedFemaleCount) || 0) < femaleMin) {
+        patch.requestedFemaleCount = String(femaleMin);
+      }
+    }
+    if (Object.keys(patch).length) onChange(patch);
+    // onChange is intentionally omitted; bump only when counts or mins change.
+  }, [
+    dual,
+    female,
+    femaleMin,
+    locked,
+    male,
+    maleMin,
+    values.requestedFemaleCount,
+    values.requestedMaleCount,
+  ]);
   const maxHint = type === "CARAVAN" ? "newCaravan" : "group";
   const individualMale = type === "INDIVIDUAL" && male === 1 && female === 0;
   const individualFemale = type === "INDIVIDUAL" && female === 1 && male === 0;
@@ -103,6 +134,8 @@ export function ReservationCountFields({
           femaleValue={values.requestedFemaleCount ?? "0"}
           male={requestedMale}
           female={requestedFemale}
+          maleMin={maleMin}
+          femaleMin={femaleMin}
           maxTotal={maxTotal}
           locked={locked}
           locale={locale}
@@ -121,6 +154,8 @@ export function ReservationCountFields({
           femaleValue={values.femaleCount}
           male={male}
           female={female}
+          maleMin={maleMin}
+          femaleMin={femaleMin}
           maxTotal={maxTotal}
           locked={locked}
           locale={locale}
@@ -153,7 +188,7 @@ export function ReservationCountFields({
           unit={t("reservations.people")}
           tone="teal"
           locked={locked}
-          min={0}
+          min={maleMin}
           max={maleMax}
           increaseLabel={t("reservations.increaseCount")}
           decreaseLabel={t("reservations.decreaseCount")}
@@ -168,7 +203,7 @@ export function ReservationCountFields({
           unit={t("reservations.people")}
           tone="pink"
           locked={locked}
-          min={0}
+          min={femaleMin}
           max={femaleMax}
           increaseLabel={t("reservations.increaseCount")}
           decreaseLabel={t("reservations.decreaseCount")}
@@ -213,6 +248,8 @@ function CountPairSection({
   femaleValue,
   male,
   female,
+  maleMin = 0,
+  femaleMin = 0,
   maxTotal,
   locked,
   locale,
@@ -226,6 +263,8 @@ function CountPairSection({
   femaleValue: string;
   male: number;
   female: number;
+  maleMin?: number;
+  femaleMin?: number;
   maxTotal?: number;
   locked?: boolean;
   locale: string;
@@ -248,7 +287,7 @@ function CountPairSection({
           unit={t("reservations.people")}
           tone="teal"
           locked={locked}
-          min={0}
+          min={maleMin}
           max={maleMax}
           increaseLabel={t("reservations.increaseCount")}
           decreaseLabel={t("reservations.decreaseCount")}
@@ -263,7 +302,7 @@ function CountPairSection({
           unit={t("reservations.people")}
           tone="pink"
           locked={locked}
-          min={0}
+          min={femaleMin}
           max={femaleMax}
           increaseLabel={t("reservations.increaseCount")}
           decreaseLabel={t("reservations.decreaseCount")}

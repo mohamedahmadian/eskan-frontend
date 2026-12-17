@@ -1,8 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import axios from 'axios'
-import { FileText, Phone, Send, X } from 'lucide-react'
-import { toast } from 'sonner'
+import { FileText, Phone, Send } from 'lucide-react'
 import { EitaaIcon } from '../brand/SocialBrandIcon'
 import { AppModal } from '../ui/AppModal'
 import {
@@ -12,9 +10,13 @@ import {
   cardClassName,
   fieldClassName,
 } from '../ui/Form'
-import { api, getApiErrorMessage } from '../../lib/api'
-import { copyText } from '../../lib/clipboard'
-import { toEitaaWebChatUrl } from '../../lib/social-links'
+import { openEitaaChat } from './openEitaaChat'
+
+export type SmsBodyTemplate = {
+  id: string
+  label: string
+  body: string
+}
 
 export function SmsPreviewModal({
   title,
@@ -22,6 +24,8 @@ export function SmsPreviewModal({
   body,
   sending,
   rows = 6,
+  zClassName = 'z-[80]',
+  templates,
   onPhoneChange,
   onBodyChange,
   onClose,
@@ -32,6 +36,8 @@ export function SmsPreviewModal({
   body: string
   sending: boolean
   rows?: number
+  zClassName?: string
+  templates?: SmsBodyTemplate[]
   onPhoneChange: (value: string) => void
   onBodyChange: (value: string) => void
   onClose: () => void
@@ -47,35 +53,9 @@ export function SmsPreviewModal({
   }
 
   async function openEitaa() {
-    const nextPhone = phone.trim()
-    const nextBody = body.trim()
-    if (!nextPhone) {
-      toast.error(t('sms.phoneRequired'))
-      return
-    }
-    if (!nextBody) {
-      toast.error(t('sms.bodyRequired'))
-      return
-    }
     setOpeningEitaa(true)
     try {
-      const { data } = await api.get<{ fullName: string; eitaa: string | null }>('/sms/eitaa', {
-        params: { phone: nextPhone },
-      })
-      const url = toEitaaWebChatUrl(data.eitaa ?? '')
-      if (!url) {
-        toast.error(t('sms.eitaaMissing', { name: data.fullName || '—' }))
-        return
-      }
-      await copyText(nextBody)
-      toast.success(t('sms.eitaaCopied'))
-      window.open(url, '_blank', 'noopener,noreferrer')
-    } catch (error) {
-      if (axios.isAxiosError(error) && error.response?.status === 404) {
-        toast.error(t('sms.eitaaUserNotFound'))
-        return
-      }
-      toast.error(getApiErrorMessage(error, t('sms.eitaaUserNotFound')))
+      await openEitaaChat(phone, body, t)
     } finally {
       setOpeningEitaa(false)
     }
@@ -86,7 +66,7 @@ export function SmsPreviewModal({
       onClose={onClose}
       closeDisabled={busy}
       labelledBy="sms-preview-title"
-      zClassName="z-[80]"
+      zClassName={zClassName}
       className={`max-h-[min(92vh,44rem)] w-full max-w-lg p-6 ${cardClassName}`}
     >
       <div className="max-h-[min(92vh,44rem)] overflow-y-auto">
@@ -105,30 +85,45 @@ export function SmsPreviewModal({
               required
             />
           </FormField>
-          <FormField icon={FileText} label={t('sms.body')} htmlFor="sms-preview-body">
-            <textarea
-              id="sms-preview-body"
-              className={fieldClassName}
-              rows={rows}
-              value={body}
-              onChange={(e) => onBodyChange(e.target.value)}
-              required
-            />
-          </FormField>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-3">
-              <Button type="submit" disabled={busy}>
-                <Send className="size-4" aria-hidden />
-                {t('sms.send')}
-              </Button>
-              <Button type="button" variant="soft" disabled={busy} onClick={() => void openEitaa()}>
-                <EitaaIcon className="size-4" aria-hidden />
-                {t('sms.sendEitaa')}
-              </Button>
-            </div>
-            <Button type="button" variant="danger" onClick={onClose} disabled={busy}>
-              <X className="size-4" aria-hidden />
-              {t('common.cancel')}
+          <div className="space-y-2">
+            {templates?.length ? (
+              <div className="flex flex-wrap gap-2">
+                {templates.map((item) => {
+                  const active = body === item.body
+                  return (
+                    <Button
+                      key={item.id}
+                      type="button"
+                      variant={active ? 'soft' : 'ghost'}
+                      disabled={busy}
+                      className="!px-3 !py-1.5 !text-xs"
+                      onClick={() => onBodyChange(item.body)}
+                    >
+                      {item.label}
+                    </Button>
+                  )
+                })}
+              </div>
+            ) : null}
+            <FormField icon={FileText} label={t('sms.body')} htmlFor="sms-preview-body">
+              <textarea
+                id="sms-preview-body"
+                className={`${fieldClassName} [unicode-bidi:plaintext]`}
+                rows={rows}
+                value={body}
+                onChange={(e) => onBodyChange(e.target.value)}
+                required
+              />
+            </FormField>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button type="submit" disabled={busy}>
+              <Send className="size-4" aria-hidden />
+              {t('sms.send')}
+            </Button>
+            <Button type="button" variant="soft" disabled={busy} onClick={() => void openEitaa()}>
+              <EitaaIcon className="size-4" aria-hidden />
+              {t('sms.sendEitaa')}
             </Button>
           </div>
         </AppForm>

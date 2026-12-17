@@ -80,13 +80,13 @@ export function RoleAccessDetailPage() {
             <FormFactTile
               icon={ListChecks}
               label={t('roleAccess.menuCount')}
-              value={formatNumber(item.menuCount, locale)}
+              value={formatNumber(item.menuCount ?? 0, locale)}
               tone="teal"
             />
             <FormFactTile
               icon={Users}
               label={t('roleAccess.userCount')}
-              value={formatNumber(item.userCount, locale)}
+              value={formatNumber(item.userCount ?? 0, locale)}
               tone="mint"
             />
             <FormFactTile

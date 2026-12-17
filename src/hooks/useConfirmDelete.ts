@@ -10,12 +10,14 @@ export function useConfirmDelete() {
 
   function confirmDelete({
     message,
+    description,
     successMessage,
     path,
     queryKey,
     onDeleted,
   }: {
     message: string
+    description?: string
     successMessage: string
     path: string
     queryKey: unknown[]
@@ -23,6 +25,7 @@ export function useConfirmDelete() {
   }) {
     confirmToast({
       title: message,
+      description,
       confirmLabel: t('common.yesDelete'),
       cancelLabel: t('common.cancel'),
       confirmVariant: 'danger',

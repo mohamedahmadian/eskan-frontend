@@ -55,6 +55,8 @@ import type {
   AccommodationTypeDetailKind,
   AccommodationTypeDetails,
   ManagedUser,
+  RoomCapacityRow,
+  TimeRangeRow,
 } from '../../types/app'
 import { toast } from 'sonner'
 
@@ -652,15 +654,16 @@ export function AccommodationTypeDetailsPanel({
       if (!rows.length) return empty
       return (
         <ul className="space-y-1 text-sm">
-          {rows.map((row, index) => (
-            <li key={index}>
-              {(row as RoomCapacityFormRow).label || t('accommodations.tableRoomLabel')}
-              {': '}
-              {(row as { capacity?: number | null }).capacity == null
-                ? empty
-                : n(Number((row as { capacity?: number | null }).capacity))}
-            </li>
-          ))}
+          {rows.map((row, index) => {
+            const room = row as RoomCapacityRow
+            return (
+              <li key={index}>
+                {room.label || t('accommodations.tableRoomLabel')}
+                {': '}
+                {room.capacity == null ? empty : n(room.capacity)}
+              </li>
+            )
+          })}
         </ul>
       )
     }
@@ -670,7 +673,7 @@ export function AccommodationTypeDetailsPanel({
       return (
         <ul className="space-y-1 text-sm">
           {rows.map((row, index) => {
-            const itemRow = row as TimeRangeFormRow
+            const itemRow = row as TimeRangeRow
             const range = [itemRow.startTime, itemRow.endTime].filter(Boolean).join(' – ')
             return (
               <li key={index} dir="ltr" className="text-start">

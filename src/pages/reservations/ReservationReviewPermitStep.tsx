@@ -13,13 +13,11 @@ export function ReservationReviewPermitStep({
   reservationId,
   onChanged,
   onNext,
-  onCancel,
   onViewLicense,
 }: {
   reservationId: string
   onChanged: () => void
   onNext: () => void
-  onCancel: () => void
   onViewLicense: (license: ReservationPermitOption) => void
 }) {
   const { t, i18n } = useTranslation()
@@ -79,7 +77,7 @@ export function ReservationReviewPermitStep({
         <p className="rounded-2xl border border-red-100 bg-red-50 px-3 py-3 text-sm text-red-700" role="alert">
           {t('common.error')}
         </p>
-        <StepFooter onCancel={onCancel} onNext={onNext} />
+        <StepFooter onNext={onNext} />
       </div>
     )
   }
@@ -281,21 +279,15 @@ export function ReservationReviewPermitStep({
         <p className="text-xs font-medium text-amber-700">{t('reservations.reviewPermitDecideFirst')}</p>
       ) : null}
 
-      <StepFooter
-        onCancel={onCancel}
-        onNext={onNext}
-        nextDisabled={busy || awaitingDecision || rejecting}
-      />
+      <StepFooter onNext={onNext} nextDisabled={busy || awaitingDecision || rejecting} />
     </div>
   )
 }
 
 function StepFooter({
-  onCancel,
   onNext,
   nextDisabled,
 }: {
-  onCancel: () => void
   onNext: () => void
   nextDisabled?: boolean
 }) {
@@ -305,10 +297,6 @@ function StepFooter({
       <Button type="button" disabled={nextDisabled} onClick={onNext}>
         {t('reservations.reviewGoToFile')}
         <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
-      </Button>
-      <Button type="button" variant="ghost" onClick={onCancel}>
-        <X className="size-4" aria-hidden />
-        {t('common.cancel')}
       </Button>
     </div>
   )

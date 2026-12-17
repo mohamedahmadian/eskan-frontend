@@ -44,6 +44,7 @@ import type {
   ReceptionSettings,
   ReservationArrivalPeriod,
   ReservationType,
+  UserGender,
   WalkingRoute,
   WalkingRouteStage,
 } from "../../types/app";
@@ -77,6 +78,18 @@ function firstWalkingStage(route: WalkingRoute | undefined) {
   return [...(route?.stages ?? [])]
     .filter((stage) => !isRouteDestination(stage))
     .sort((a, b) => a.stageNumber - b.stageNumber)[0];
+}
+
+export const walkingRouteFieldId = "reservation-walking-route";
+
+export function focusWalkingRouteField() {
+  const root = document.getElementById(walkingRouteFieldId);
+  if (!root) return;
+  root.scrollIntoView({ block: "center", behavior: "smooth" });
+  const trigger = root.querySelector<HTMLButtonElement>(
+    "button[aria-haspopup='listbox']",
+  );
+  trigger?.focus({ preventScroll: true });
 }
 
 export function walkingRouteOriginError(
@@ -235,6 +248,7 @@ export function ReservationTravelFields({
   year,
   allowCreateCaravan,
   caravanMax,
+  leaderGender,
 }: {
   values: TravelValues;
   onChange: (patch: Partial<TravelValues>) => void;
@@ -264,6 +278,7 @@ export function ReservationTravelFields({
   year?: number;
   allowCreateCaravan?: boolean;
   caravanMax?: number;
+  leaderGender?: UserGender | null;
 }) {
   if (activeSubStep === "count") {
     return (
@@ -275,6 +290,7 @@ export function ReservationTravelFields({
         dual={dualCounts && type !== "INDIVIDUAL"}
         reservationId={dualCounts ? reservationId : undefined}
         caravanMax={caravanMax}
+        leaderGender={leaderGender}
       />
     );
   }
@@ -503,7 +519,6 @@ export function ReservationApplicantFields({
             maxLength={500}
             className={fieldClassName}
             value={values.specialServices}
-            placeholder={t("reservations.specialServicesPlaceholder")}
             onChange={(event) =>
               onChange({ specialServices: event.target.value })
             }
@@ -940,24 +955,26 @@ export function ReservationOptionalGeoFields({
         icon={Route}
         label={`${t("reservations.walkingRouteSelectTitle")} *`}
       >
-        <SearchSelect
-          value={values.walkingRouteId}
-          onChange={applyRoute}
-          options={(
-            selectedRoute &&
-            !(routes.data ?? []).some((item) => item.id === selectedRoute.id)
-              ? [selectedRoute, ...(routes.data ?? [])]
-              : (routes.data ?? [])
-          ).map((item) => ({
-            value: item.id,
-            label: item.name,
-          }))}
-          placeholder={t("reservations.walkingRoute")}
-          disabled={locked}
-        />
-        {routeOriginError ? (
-          <p className="mt-2 text-sm text-red-700">{routeOriginError}</p>
-        ) : null}
+        <div id={walkingRouteFieldId}>
+          <SearchSelect
+            value={values.walkingRouteId}
+            onChange={applyRoute}
+            options={(
+              selectedRoute &&
+              !(routes.data ?? []).some((item) => item.id === selectedRoute.id)
+                ? [selectedRoute, ...(routes.data ?? [])]
+                : (routes.data ?? [])
+            ).map((item) => ({
+              value: item.id,
+              label: item.name,
+            }))}
+            placeholder={t("reservations.walkingRoute")}
+            disabled={locked}
+          />
+          {routeOriginError ? (
+            <p className="mt-2 text-sm text-red-700">{routeOriginError}</p>
+          ) : null}
+        </div>
       </FormField>
       {values.walkingRouteId ? (
         overlays ? (

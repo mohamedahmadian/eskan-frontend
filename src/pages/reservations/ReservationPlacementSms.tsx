@@ -1,12 +1,14 @@
 import { MessageSquare } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { SmsPreviewModal } from '../../components/sms/SmsPreviewModal'
+import { EitaaIcon } from '../../components/brand/SocialBrandIcon'
+import { openEitaaChat } from '../../components/sms/openEitaaChat'
+import { SmsPreviewModal, type SmsBodyTemplate } from '../../components/sms/SmsPreviewModal'
 import { Button } from '../../components/ui/Form'
 import { useSendSms } from '../../hooks/useSendSms'
 import { getApiErrorMessage } from '../../lib/api'
-import { formatDate } from '../../lib/datetime'
+import { formatDate, formatNumber } from '../../lib/datetime'
 import type {
   Reservation,
   ReservationRoutePlacementStage,
@@ -127,6 +129,37 @@ function placementPlaceBlock(place: ReservationStayAccommodation, t: Translate) 
   return lines.join('\n')
 }
 
+export function buildApprovedCapacitySmsBody(
+  visit: {
+    partyName: string | null
+    year: number
+    code: string
+    maleCount: number
+    femaleCount: number
+  },
+  locale: string,
+  t: Translate,
+) {
+  return t('reception.smsApprovedCapacityBody', {
+    party: visit.partyName?.trim() || emptyValue,
+    year: formatNumber(visit.year, locale),
+    code: `\u200E${visit.code}`,
+    male: formatNumber(visit.maleCount ?? 0, locale),
+    female: formatNumber(visit.femaleCount ?? 0, locale),
+  })
+}
+
+export function buildStayPlaceSmsBody(
+  place: ReservationStayAccommodation,
+  t: Translate,
+  gender?: UserGender,
+) {
+  if (gender) {
+    return buildPlacementStaySmsBody([{ gender, accommodation: place }], t)
+  }
+  return placementPlaceBlock(place, t)
+}
+
 export function buildPlacementStaySmsBody(
   allocations: { gender?: UserGender; accommodation: ReservationStayAccommodation }[],
   t: Translate,
@@ -218,6 +251,136 @@ export function ReservationPlacementSmsButton({
           body={smsBody}
           sending={sending}
           rows={14}
+          onPhoneChange={setSmsPhone}
+          onBodyChange={setSmsBody}
+          onClose={() => setOpen(false)}
+          onSend={sendSms}
+        />
+      ) : null}
+    </div>
+  )
+}
+
+function stopRowClick(event: MouseEvent) {
+  event.preventDefault()
+  event.stopPropagation()
+}
+
+export function StayAccommodationShareActions({
+  phone,
+  body,
+  appearance = 'buttons',
+  previewZClassName,
+  templates,
+}: {
+  phone: string
+  body: string
+  appearance?: 'buttons' | 'icons'
+  previewZClassName?: string
+  templates?: SmsBodyTemplate[]
+}) {
+  const { t } = useTranslation()
+  const sms = useSendSms()
+  const [open, setOpen] = useState(false)
+  const [smsPhone, setSmsPhone] = useState('')
+  const [smsBody, setSmsBody] = useState('')
+  const [sending, setSending] = useState(false)
+  const [openingEitaa, setOpeningEitaa] = useState(false)
+  const busy = sending || openingEitaa
+  const title = t('placements.smsPreviewTitle')
+  const smsLabel = t('placements.sendSms')
+  const eitaaLabel = t('placements.sendEitaa')
+
+  function openSms(event?: MouseEvent) {
+    event?.preventDefault()
+    event?.stopPropagation()
+    setSmsPhone(phone)
+    setSmsBody(body)
+    setOpen(true)
+  }
+
+  async function sendSms() {
+    const nextPhone = smsPhone.trim()
+    const nextBody = smsBody.trim()
+    if (!nextPhone) {
+      toast.error(t('reservations.smsPhoneRequired'))
+      return
+    }
+    if (!nextBody) {
+      toast.error(t('reservations.smsBodyRequired'))
+      return
+    }
+    setSending(true)
+    try {
+      await sms.mutateAsync({ phone: nextPhone, body: nextBody })
+      toast.success(t('sms.queued'))
+      setOpen(false)
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('sms.sendFailed')))
+    } finally {
+      setSending(false)
+    }
+  }
+
+  async function sendEitaa(event?: MouseEvent) {
+    event?.preventDefault()
+    event?.stopPropagation()
+    setOpeningEitaa(true)
+    try {
+      await openEitaaChat(phone, body, t)
+    } finally {
+      setOpeningEitaa(false)
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5" onClick={stopRowClick}>
+      {appearance === 'icons' ? (
+        <>
+          <Button
+            type="button"
+            variant="ghost"
+            icon
+            disabled={busy}
+            onClick={openSms}
+            aria-label={smsLabel}
+            title={smsLabel}
+          >
+            <MessageSquare className="size-4" aria-hidden />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            icon
+            disabled={busy}
+            onClick={(event) => void sendEitaa(event)}
+            aria-label={eitaaLabel}
+            title={eitaaLabel}
+          >
+            <EitaaIcon className="size-4" aria-hidden />
+          </Button>
+        </>
+      ) : (
+        <>
+          <Button type="button" disabled={busy} onClick={openSms}>
+            <MessageSquare className="size-4" aria-hidden />
+            {smsLabel}
+          </Button>
+          <Button type="button" variant="soft" disabled={busy} onClick={(event) => void sendEitaa(event)}>
+            <EitaaIcon className="size-4" aria-hidden />
+            {eitaaLabel}
+          </Button>
+        </>
+      )}
+      {open ? (
+        <SmsPreviewModal
+          title={title}
+          phone={smsPhone}
+          body={smsBody}
+          sending={sending}
+          rows={14}
+          zClassName={previewZClassName}
+          templates={templates}
           onPhoneChange={setSmsPhone}
           onBodyChange={setSmsBody}
           onClose={() => setOpen(false)}

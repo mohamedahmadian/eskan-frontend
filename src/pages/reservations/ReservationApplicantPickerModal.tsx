@@ -1,5 +1,5 @@
 import { IdCard, Phone, Search, UserRound } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { AppModal } from '../../components/ui/AppModal'
@@ -14,6 +14,16 @@ import { api } from '../../lib/api'
 import { localizeDigits } from '../../lib/datetime'
 import type { ManagedUser, Paginated } from '../../types/app'
 
+function optionButtons(list: HTMLElement | null) {
+  return Array.from(list?.querySelectorAll<HTMLButtonElement>('[data-pick-item]') ?? [])
+}
+
+function focusOption(button: HTMLButtonElement | undefined) {
+  if (!button) return
+  button.focus()
+  button.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+}
+
 export function ReservationApplicantPickerModal({
   onClose,
   onSelect,
@@ -25,6 +35,8 @@ export function ReservationApplicantPickerModal({
   const locale = i18n.language.split('-')[0] ?? 'fa'
   const [term, setTerm] = useState('')
   const [q, setQ] = useState('')
+  const searchRef = useRef<HTMLInputElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
 
   const query = useQuery({
     queryKey: ['users', 'reservation-applicant-picker', q],
@@ -38,10 +50,50 @@ export function ReservationApplicantPickerModal({
   })
 
   const rows = query.data ?? []
+  const resultsReady = q.trim().length >= 2 && !query.isFetching && rows.length > 0
+
+  useEffect(() => {
+    if (!resultsReady) return
+    const frame = requestAnimationFrame(() => {
+      focusOption(optionButtons(listRef.current)[0])
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [resultsReady, query.dataUpdatedAt])
 
   function onSearch(event: FormEvent) {
     event.preventDefault()
     setQ(term.trim())
+  }
+
+  function moveOption(current: number, delta: number, buttons: HTMLButtonElement[]) {
+    const last = buttons.length - 1
+    if (delta < 0 && current <= 0) {
+      searchRef.current?.focus()
+      searchRef.current?.select()
+      return
+    }
+    const next = current < 0 ? (delta > 0 ? 0 : last) : Math.min(Math.max(current + delta, 0), last)
+    focusOption(buttons[next])
+  }
+
+  function onSearchKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== 'ArrowDown' || event.nativeEvent.isComposing) return
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    const buttons = optionButtons(listRef.current)
+    if (!buttons.length) return
+    event.preventDefault()
+    focusOption(buttons[0])
+  }
+
+  function onResultsKeyDown(event: KeyboardEvent<HTMLUListElement>) {
+    if (event.nativeEvent.isComposing) return
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+    const buttons = optionButtons(listRef.current)
+    if (!buttons.length) return
+    const current = buttons.findIndex((item) => item === event.target)
+    event.preventDefault()
+    moveOption(current, event.key === 'ArrowDown' ? 1 : -1, buttons)
   }
 
   return (
@@ -73,12 +125,15 @@ export function ReservationApplicantPickerModal({
               htmlFor="reservation-applicant-search"
             >
               <input
+                ref={searchRef}
                 id="reservation-applicant-search"
                 className={fieldClassName}
                 value={term}
                 onChange={(event) => setTerm(event.target.value)}
+                onKeyDown={onSearchKeyDown}
                 placeholder={t('reservations.pickApplicantSearchPlaceholder')}
                 autoComplete="off"
+                aria-controls="reservation-applicant-results"
               />
             </FormField>
             <Button type="submit" className="w-full sm:w-auto">
@@ -98,13 +153,19 @@ export function ReservationApplicantPickerModal({
               {t('reservations.pickApplicantEmpty')}
             </p>
           ) : (
-            <ul className="space-y-2">
+            <ul
+              ref={listRef}
+              id="reservation-applicant-results"
+              className="space-y-2"
+              onKeyDown={onResultsKeyDown}
+            >
               {rows.map((item) => (
                 <li key={item.id}>
                   <button
                     type="button"
+                    data-pick-item=""
                     onClick={() => onSelect(item)}
-                    className="flex w-full items-start gap-3 rounded-2xl border border-line bg-white p-3 text-start transition hover:border-teal-300 hover:bg-teal-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+                    className="flex w-full items-start gap-3 rounded-2xl border border-line bg-white p-3 text-start transition hover:border-teal-300 hover:bg-teal-50/40 focus:border-teal-300 focus:bg-teal-50/40 focus:outline-none focus:ring-2 focus:ring-teal-400"
                   >
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-teal-500 text-white">
                       <UserRound className="size-5" aria-hidden />

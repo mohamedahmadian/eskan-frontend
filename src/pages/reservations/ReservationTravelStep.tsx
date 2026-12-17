@@ -13,13 +13,21 @@ import {
   ReservationTravelFields,
   travelDatesError,
   walkingRouteOriginError,
+  focusWalkingRouteField,
   type TravelValues,
 } from './ReservationTravelFields'
 import {
   fetchSubjectReservationSpans,
 } from './reservation-date-overlap'
 import { useCaravanNewHeadcountLimit } from './caravan-headcount-limit'
-import { workingHeadcount, requestedHeadcount, pilgrimOriginCountryId, showSimBankRequests } from './reservation-steps'
+import {
+  workingHeadcount,
+  requestedHeadcount,
+  pilgrimOriginCountryId,
+  showSimBankRequests,
+  leaderCountError,
+  partyLeaderGender,
+} from './reservation-steps'
 import { ReservationCaravanLicenseStep, type CaravanPermitDraft } from './ReservationCaravanLicenseStep'
 import { TravelSubStepBar } from './TravelSubStepBar'
 import {
@@ -225,6 +233,7 @@ export function ReservationTravelStep({
       })
       if (dateError) {
         toast.error(dateError)
+        if (!values.walkingRouteId) focusWalkingRouteField()
         return false
       }
       if (
@@ -256,6 +265,7 @@ export function ReservationTravelStep({
         )
         if (routeError) {
           toast.error(routeError)
+          focusWalkingRouteField()
           return false
         }
       }
@@ -280,6 +290,33 @@ export function ReservationTravelStep({
     if (activeSubStep === 'count') {
       if (countTotal() <= 0) {
         toast.error(t('reservations.countInvalid'))
+        return false
+      }
+      const leaderGender = partyLeaderGender(
+        reservation.type,
+        reservation.type === 'CARAVAN'
+          ? reservation.caravanManager
+          : reservation.group?.manager,
+      )
+      const male = Number(values.maleCount) || 0
+      const female = Number(values.femaleCount) || 0
+      const requestedMale = Number(values.requestedMaleCount) || 0
+      const requestedFemale = Number(values.requestedFemaleCount) || 0
+      const leaderError =
+        leaderCountError(
+          reservation.type,
+          leaderGender,
+          dualCounts ? requestedMale : male,
+          dualCounts ? requestedFemale : female,
+        ) ||
+        (dualCounts ? leaderCountError(reservation.type, leaderGender, male, female) : null)
+      if (leaderError) {
+        toast.error(
+          t('reservations.countLeaderMin', {
+            role: t(leaderError.roleKey),
+            people: t(leaderError.peopleKey),
+          }),
+        )
         return false
       }
       if (caravanLimitEnabled && caravanLimit.isPending) return false
@@ -404,6 +441,9 @@ export function ReservationTravelStep({
       <AppForm
         key={activeSubStep}
         autoFocusFirst={false}
+        data-enter-immediate={
+          activeSubStep === 'dates' || activeSubStep === 'services' ? '' : undefined
+        }
         onSubmit={(event) => {
           event.preventDefault()
           if (lastStep) {
@@ -468,6 +508,12 @@ export function ReservationTravelStep({
           year={reservation.year}
           allowCreateCaravan={occasionSettings.data?.caravanCreateInReception === true}
           caravanMax={caravanMax}
+          leaderGender={partyLeaderGender(
+            reservation.type,
+            reservation.type === 'CARAVAN'
+              ? reservation.caravanManager
+              : reservation.group?.manager,
+          )}
           subjectUser={
             mode === 'admin'
               ? reservation.type === 'CARAVAN' && reservation.caravanManager
@@ -477,7 +523,11 @@ export function ReservationTravelStep({
           }
         />
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <Button type="submit" disabled={submit.isPending}>
+          <Button
+            type="submit"
+            autoFocus={activeSubStep === 'services'}
+            disabled={submit.isPending}
+          >
             {lastStep ? (
               <>
                 <Check className="size-4" aria-hidden />

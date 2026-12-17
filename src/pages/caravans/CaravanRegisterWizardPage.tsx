@@ -45,6 +45,7 @@ import { formatNumber, toLatinDigits } from '../../lib/datetime'
 import { useGeoName } from '../../lib/geo'
 import type { Caravan, City, Country, Province } from '../../types/app'
 import { AccommodationImagesField } from '../accommodations/AccommodationImagesField'
+import { useCaravanCreateQuota } from './caravan-create-quota'
 import { CaravanManagerPicker, type CaravanManagerChoice } from './CaravanManagerPicker'
 import { CaravanStatusBadge } from './CaravanStatusBadge'
 
@@ -75,6 +76,8 @@ export function CaravanRegisterWizardPage() {
   const queryClient = useQueryClient()
   const { user, refresh } = useAuth()
   const admin = isAdmin(user)
+  const quota = useCaravanCreateQuota({ enabled: !admin })
+  const quotaBlocked = !admin && Boolean(quota.data && !quota.data.allowed)
   const nameOf = useGeoName()
   const [step, setStep] = useState<Step>(1)
   const [saving, setSaving] = useState(false)
@@ -105,6 +108,12 @@ export function CaravanRegisterWizardPage() {
     const iran = countries.data.find((country) => country.iso2 === 'IR')?.id ?? ''
     if (iran) setCountryId(iran)
   }, [countries.data, countryId])
+
+  useEffect(() => {
+    if (!quotaBlocked) return
+    toast.error(t('caravanRegister.alreadyHasCaravan'), { id: 'caravan-register-quota' })
+    navigate('/my-caravans', { replace: true })
+  }, [quotaBlocked, navigate, t])
 
   const provinces = useQuery({
     queryKey: ['provinces', 'lookup', countryId],
@@ -188,7 +197,7 @@ export function CaravanRegisterWizardPage() {
     }
   }
 
-  if (!countries.data) {
+  if (!countries.data || (!admin && (quota.isLoading || quotaBlocked))) {
     return <LoadingState />
   }
 

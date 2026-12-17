@@ -5,10 +5,13 @@ import {
   Eye,
   Footprints,
   History,
+  Hourglass,
   IdCard,
   HandHeart,
+  KeyRound,
   MapPin,
   Mars,
+  MessageSquare,
   Navigation,
   Phone,
   Plus,
@@ -31,6 +34,8 @@ import { toast } from 'sonner'
 import { useQuickTools } from '../../components/layout/quick-tools-context'
 import { DateText } from '../../components/ui/DateText'
 import { AppForm, Button, cardClassName, formShellClassName, LoadingState } from '../../components/ui/Form'
+import { SmsPreviewModal } from '../../components/sms/SmsPreviewModal'
+import { useSendSms } from '../../hooks/useSendSms'
 import {
   FormCard,
   FormEmptyHint,
@@ -42,9 +47,10 @@ import {
   parseClipboardReceptionQuery,
   readClipboardText,
 } from '../../lib/clipboard'
-import { formatNumber, localizeDigits } from '../../lib/datetime'
+import { elapsedDurationParts, formatNumber, localizeDigits } from '../../lib/datetime'
 import { useGeoName } from '../../lib/geo'
 import type {
+  PlacementStatus,
   ReceptionHousingRow,
   ReceptionPerson,
   ReceptionProfile,
@@ -53,10 +59,12 @@ import type {
   ReceptionSearchScope,
   ReceptionVisit,
   ReceptionVisitStay,
+  ReservationStatus,
 } from '../../types/app'
 import { ReceptionKindChips } from './ReceptionKindChips'
 import { ReceptionMatchModal } from './ReceptionMatchModal'
 import { OpenUserPanelButton } from '../../components/auth/OpenUserPanelButton'
+import { SetUserPasswordModal } from '../users/SetUserPasswordModal'
 import {
   ReservationStatusBadge,
   ReservationTypeBadge,
@@ -66,6 +74,13 @@ import {
   StayTextOrLink,
   stayManager,
 } from '../reservations/StayAccommodationCard'
+import {
+  StayAccommodationShareActions,
+  buildApprovedCapacitySmsBody,
+  buildPlacementStaySmsBody,
+  buildStayPlaceSmsBody,
+} from '../reservations/ReservationPlacementSms'
+import type { SmsBodyTemplate } from '../../components/sms/SmsPreviewModal'
 import { CaravanStatusBadge } from '../caravans/CaravanStatusBadge'
 import {
   isReservationCodeQuery,
@@ -510,248 +525,456 @@ export function ReceptionDesk({
       {searching || loadingProfile ? (
         <LoadingState variant="inline" />
       ) : profile ? (
-        <div key={profile.person.id} className="mt-2 animate-page-fade-in space-y-4">
-          <FormCard
-            icon={UserRound}
-            title={
-              <Link
-                to={personPath(profile.person)}
-                className="cursor-pointer rounded-md hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
-              >
-                {profile.person.fullName}
-              </Link>
-            }
-            action={
-              <div className="flex max-w-[min(100%,40rem)] items-stretch gap-1.5">
-                <OpenUserPanelButton
-                  userId={profile.person.id}
-                  status={profile.person.status}
-                  label={t('reception.viewPilgrimSystem')}
-                  className="min-w-0 flex-1 whitespace-normal !px-2 !py-1.5 !text-xs leading-4"
-                />
-                <Button
-                  type="button"
-                  onClick={() =>
-                    leaveTo(
-                      `/reservations/new?forUser=${encodeURIComponent(profile.person.id)}`,
-                    )
-                  }
-                  className="min-w-[13rem] flex-[1.45] whitespace-normal text-center !px-3.5 !py-1.5 !text-xs leading-4"
+        <div
+          key={profile.person.id}
+          className={`mt-2 animate-page-fade-in ${
+            hasReceptionSidePanel(profile)
+              ? 'grid items-start gap-3 lg:grid-cols-[minmax(16.5rem,20rem)_minmax(0,1fr)]'
+              : 'max-w-lg'
+          }`}
+        >
+          <ProfileIdentityCard
+            profile={profile}
+            empty={empty}
+            onLeaveTo={leaveTo}
+          />
+
+          {hasReceptionSidePanel(profile) ? (
+            <div className="min-w-0 space-y-3">
+              {profile.caravanManager ? (
+                <FormCard
+                  icon={Tent}
+                  title={t('reception.caravanSection')}
+                  subtitle={t('reception.caravanSubtitle')}
                 >
-                  <Plus className="size-3.5 shrink-0" aria-hidden />
-                  {t('reception.createVisitYear', {
-                    year: formatNumber(profile.currentYear, locale),
-                  })}
-                </Button>
-              </div>
-            }
-            chips={
-              <>
-                <ReceptionKindChips
-                  kinds={profile.person.kinds}
-                  roles={profile.person.roles}
-                  hasHonoraryService={profile.person.hasHonoraryService}
-                />
-                {profile.person.status === 'INACTIVE' ? (
-                  <span className="inline-flex rounded-full bg-cream-100 px-2.5 py-1 text-[11px] font-medium text-ink-600 ring-1 ring-line">
-                    {t('userStatuses.INACTIVE')}
-                  </span>
-                ) : null}
-              </>
-            }
-          >
-            <div className="space-y-3 p-4 sm:p-5">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-                <PersonPhoto photoId={profile.person.photoId} name={profile.person.fullName} />
-                <div className="grid min-w-0 flex-1 grid-cols-4 gap-1.5">
-                  <FormFactTile
-                    compact
-                    icon={IdCard}
-                    label={t('users.nationalId')}
-                    copyValue={profile.person.nationalId}
-                    tone="teal"
-                  />
-                  <FormFactTile
-                    compact
-                    icon={Phone}
-                    label={t('users.phone')}
-                    copyValue={profile.person.phone}
-                    tone="mint"
-                  />
-                  <FormFactTile
-                    compact
-                    icon={UserRound}
-                    label={t('users.gender')}
-                    value={
-                      profile.person.gender
-                        ? t(`userGenders.${profile.person.gender}`)
-                        : empty
-                    }
-                    empty={!profile.person.gender}
-                    tone="ink"
-                  />
-                  <FormFactTile
-                    compact
-                    icon={MapPin}
-                    label={t('geo.city')}
-                    value={nameOf(profile.person.city)}
-                    empty={!profile.person.city}
-                    tone="teal"
-                  />
-                </div>
-              </div>
-              <div className="flex flex-wrap justify-end gap-2">
-                <Link
-                  to={personPath(profile.person)}
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl border border-line bg-white px-[0.9rem] py-2.5 text-sm font-medium text-ink-700 transition hover:bg-cream-100"
+                  <div className="space-y-3 p-3 sm:p-4">
+                    {profile.caravanManager.caravans.length === 0 ? (
+                      <FormEmptyHint>{t('reception.noCaravans')}</FormEmptyHint>
+                    ) : (
+                      <ul className="overflow-hidden rounded-2xl border border-teal-100 bg-white">
+                        {profile.caravanManager.caravans.map((caravan) => (
+                          <li
+                            key={caravan.id}
+                            className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-line px-3 py-2 last:border-b-0"
+                          >
+                            <Link
+                              to={`/caravans/${caravan.id}`}
+                              className="min-w-0 flex-1 cursor-pointer text-sm font-bold leading-5 text-ink-900 hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
+                            >
+                              {caravan.name}
+                            </Link>
+                            <CaravanStatusBadge status={caravan.status} isActive={caravan.isActive} />
+                            <span className="text-[11px] text-ink-500">
+                              {nameOf(caravan.city)}
+                              {caravan.licenseNumber
+                                ? ` · ${localizeDigits(caravan.licenseNumber, locale)}`
+                                : ''}
+                            </span>
+                            <Link
+                              to={`/caravans/${caravan.id}`}
+                              className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-800"
+                            >
+                              {t('reception.openCaravan')}
+                              <ExternalLink className="size-3.5" aria-hidden />
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <FormSectionTitle icon={History}>
+                      {t('reception.caravanHistory')}
+                    </FormSectionTitle>
+                    <VisitList
+                      visits={profile.caravanManager.visits}
+                      emptyText={t('reception.noCaravanVisits')}
+                      showApprovedCounts
+                      smsPhone={profile.person.phone ?? ''}
+                      highlightCode={
+                        isReservationCodeQuery(term) ? normalizeReservationCode(term) : ''
+                      }
+                    />
+                  </div>
+                </FormCard>
+              ) : null}
+
+              {(profile.pilgrim?.visits.length ?? 0) > 0 ? (
+                <FormCard
+                  icon={UserRound}
+                  title={t('reception.pilgrimSection')}
+                  subtitle={t('reception.pilgrimSubtitle')}
                 >
-                  <ExternalLink className="size-4" aria-hidden />
-                  {t('reception.openProfile')}
-                </Link>
-              </div>
+                  <div className="space-y-3 p-3 sm:p-4">
+                    <FormSectionTitle icon={History}>
+                      {t('reception.visitHistory')}
+                    </FormSectionTitle>
+                    <VisitList
+                      visits={profile.pilgrim?.visits ?? []}
+                      emptyText={t('reception.noVisits')}
+                      showParty
+                      smsPhone={profile.person.phone ?? ''}
+                      highlightCode={
+                        isReservationCodeQuery(term) ? normalizeReservationCode(term) : ''
+                      }
+                    />
+                  </div>
+                </FormCard>
+              ) : null}
+
+              {profile.honorary ? (
+                <FormCard
+                  icon={HandHeart}
+                  title={t('reception.honorarySection')}
+                  subtitle={t('reception.honorarySubtitle')}
+                >
+                  <div className="space-y-3 p-3 sm:p-4">
+                    <FormSectionTitle icon={History}>
+                      {t('reception.honoraryFiles')}
+                    </FormSectionTitle>
+                    <VisitList
+                      visits={profile.honorary.visits}
+                      emptyText={t('reception.noHonoraryFiles')}
+                      smsPhone={profile.person.phone ?? ''}
+                      highlightCode={
+                        isReservationCodeQuery(term) ? normalizeReservationCode(term) : ''
+                      }
+                    />
+                  </div>
+                </FormCard>
+              ) : null}
+
+              {profile.accommodationManager ? (
+                <FormCard
+                  icon={Building2}
+                  title={t('reception.housingSection')}
+                  subtitle={t('reception.housingSubtitle')}
+                >
+                  <div className="space-y-4 p-3 sm:p-4">
+                    <FormSectionTitle icon={Building2}>
+                      {t('reception.currentHousing', {
+                        year: formatNumber(profile.currentYear, locale),
+                      })}
+                    </FormSectionTitle>
+                    {profile.accommodationManager.current.length === 0 ? (
+                      <FormEmptyHint>{t('reception.noCurrentHousing')}</FormEmptyHint>
+                    ) : (
+                      <ul className="grid gap-3">
+                        {profile.accommodationManager.current.map((row) => (
+                          <li key={row.assignmentId}>
+                            <HousingCard row={row} current />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <FormSectionTitle icon={History}>
+                      {t('reception.housingHistory')}
+                    </FormSectionTitle>
+                    {profile.accommodationManager.history.length === 0 ? (
+                      <FormEmptyHint>{t('reception.noHousingHistory')}</FormEmptyHint>
+                    ) : (
+                      <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+                        {profile.accommodationManager.history.map((row) => (
+                          <li key={row.assignmentId} className="px-4 py-3">
+                            <HousingHistoryRow row={row} />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </FormCard>
+              ) : null}
             </div>
-          </FormCard>
-
-          {profile.honorary ? (
-            <FormCard
-              icon={HandHeart}
-              title={t('reception.honorarySection')}
-              subtitle={t('reception.honorarySubtitle')}
-            >
-              <div className="space-y-3 p-4 sm:p-5">
-                <FormSectionTitle icon={History}>
-                  {t('reception.honoraryFiles')}
-                </FormSectionTitle>
-                <VisitList
-                  visits={profile.honorary.visits}
-                  emptyText={t('reception.noHonoraryFiles')}
-                  highlightCode={
-                    isReservationCodeQuery(term) ? normalizeReservationCode(term) : ''
-                  }
-                />
-              </div>
-            </FormCard>
-          ) : null}
-
-          {profile.caravanManager ? (
-            <FormCard
-              icon={Tent}
-              title={t('reception.caravanSection')}
-              subtitle={t('reception.caravanSubtitle')}
-            >
-              <div className="space-y-3 p-4 sm:p-5">
-                {profile.caravanManager.caravans.length === 0 ? (
-                  <FormEmptyHint>{t('reception.noCaravans')}</FormEmptyHint>
-                ) : (
-                  <ul className="overflow-hidden rounded-2xl border border-line bg-white">
-                    {profile.caravanManager.caravans.map((caravan) => (
-                      <li
-                        key={caravan.id}
-                        className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-3 py-2.5 last:border-b-0"
-                      >
-                        <Link
-                          to={`/caravans/${caravan.id}`}
-                          className="w-full cursor-pointer text-base font-bold leading-6 text-ink-900 hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
-                        >
-                          {caravan.name}
-                        </Link>
-                        <CaravanStatusBadge status={caravan.status} isActive={caravan.isActive} />
-                        <span className="text-xs text-ink-500">
-                          {nameOf(caravan.city)}
-                          {caravan.licenseNumber
-                            ? ` · ${localizeDigits(caravan.licenseNumber, locale)}`
-                            : ''}
-                        </span>
-                        <span className="text-xs font-medium text-ink-700">
-                          {t('reception.peopleCount', {
-                            count: formatNumber(caravan.totalCount, locale),
-                          })}
-                        </span>
-                        <Link
-                          to={`/caravans/${caravan.id}`}
-                          className="inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:text-teal-800"
-                        >
-                          {t('reception.openCaravan')}
-                          <ExternalLink className="size-3.5" aria-hidden />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <FormSectionTitle icon={History}>{t('reception.caravanHistory')}</FormSectionTitle>
-                <VisitList
-                  visits={profile.caravanManager.visits}
-                  emptyText={t('reception.noCaravanVisits')}
-                  showApprovedCounts
-                  highlightCode={
-                    isReservationCodeQuery(term) ? normalizeReservationCode(term) : ''
-                  }
-                />
-              </div>
-            </FormCard>
-          ) : null}
-
-          {profile.accommodationManager ? (
-            <FormCard
-              icon={Building2}
-              title={t('reception.housingSection')}
-              subtitle={t('reception.housingSubtitle')}
-            >
-              <div className="space-y-5 p-5 sm:p-6">
-                <FormSectionTitle icon={Building2}>
-                  {t('reception.currentHousing', {
-                    year: formatNumber(profile.currentYear, locale),
-                  })}
-                </FormSectionTitle>
-                {profile.accommodationManager.current.length === 0 ? (
-                  <FormEmptyHint>{t('reception.noCurrentHousing')}</FormEmptyHint>
-                ) : (
-                  <ul className="grid gap-3">
-                    {profile.accommodationManager.current.map((row) => (
-                      <li key={row.assignmentId}>
-                        <HousingCard row={row} current />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <FormSectionTitle icon={History}>{t('reception.housingHistory')}</FormSectionTitle>
-                {profile.accommodationManager.history.length === 0 ? (
-                  <FormEmptyHint>{t('reception.noHousingHistory')}</FormEmptyHint>
-                ) : (
-                  <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
-                    {profile.accommodationManager.history.map((row) => (
-                      <li key={row.assignmentId} className="px-4 py-3">
-                        <HousingHistoryRow row={row} />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </FormCard>
-          ) : null}
-
-          {(profile.pilgrim?.visits.length ?? 0) > 0 ? (
-            <FormCard
-              icon={UserRound}
-              title={t('reception.pilgrimSection')}
-              subtitle={t('reception.pilgrimSubtitle')}
-            >
-              <div className="space-y-3 p-4 sm:p-5">
-                <FormSectionTitle icon={History}>{t('reception.visitHistory')}</FormSectionTitle>
-                <VisitList
-                  visits={profile.pilgrim?.visits ?? []}
-                  emptyText={t('reception.noVisits')}
-                  showParty
-                  highlightCode={
-                    isReservationCodeQuery(term) ? normalizeReservationCode(term) : ''
-                  }
-                />
-              </div>
-            </FormCard>
           ) : null}
         </div>
       ) : null}
     </div>
+  )
+}
+
+function hasReceptionSidePanel(profile: ReceptionProfile) {
+  return Boolean(
+    profile.caravanManager ||
+      profile.honorary ||
+      profile.accommodationManager ||
+      (profile.pilgrim?.visits.length ?? 0) > 0,
+  )
+}
+
+function pickReceptionSmsVisit(profile: ReceptionProfile): ReceptionVisit | null {
+  const year = profile.currentYear
+  const lists = [
+    profile.caravanManager?.visits ?? [],
+    profile.pilgrim?.visits ?? [],
+    profile.honorary?.visits ?? [],
+  ]
+  for (const list of lists) {
+    const current = list.find((item) => item.year === year)
+    if (current) return current
+  }
+  for (const list of lists) {
+    if (list[0]) return list[0]
+  }
+  return null
+}
+
+function visitStaySmsBody(
+  visit: ReceptionVisit,
+  t: (key: string, opts?: Record<string, string>) => string,
+) {
+  if (!visit.stays?.length) return ''
+  return buildPlacementStaySmsBody(
+    visit.stays.map((item) => ({
+      gender: item.gender,
+      accommodation: item.accommodation,
+    })),
+    t,
+  )
+}
+
+function receptionSmsTemplates(
+  visit: ReceptionVisit,
+  stayBody: string,
+  locale: string,
+  t: (key: string, opts?: Record<string, string>) => string,
+): SmsBodyTemplate[] {
+  return [
+    {
+      id: 'approved',
+      label: t('reception.smsTemplateApproved'),
+      body: buildApprovedCapacitySmsBody(visit, locale, t),
+    },
+    {
+      id: 'stay',
+      label: t('reception.smsTemplateStay'),
+      body: stayBody || t('reception.placementInProgress'),
+    },
+  ]
+}
+
+const identityActionClassName = 'w-full justify-start !px-3 !py-2 text-start'
+
+function ProfileIdentityCard({
+  profile,
+  empty,
+  onLeaveTo,
+}: {
+  profile: ReceptionProfile
+  empty: string
+  onLeaveTo: (path: string) => void
+}) {
+  const { t, i18n } = useTranslation()
+  const locale = i18n.language.split('-')[0] ?? 'fa'
+  const nameOf = useGeoName()
+  const person = profile.person
+  const smsVisit = pickReceptionSmsVisit(profile)
+  const smsTemplates = smsVisit
+    ? receptionSmsTemplates(smsVisit, visitStaySmsBody(smsVisit, t), locale, t)
+    : undefined
+  const sms = useSendSms()
+  const [passwordOpen, setPasswordOpen] = useState(false)
+  const [passwordSaving, setPasswordSaving] = useState(false)
+  const [smsOpen, setSmsOpen] = useState(false)
+  const [smsPhone, setSmsPhone] = useState('')
+  const [smsBody, setSmsBody] = useState('')
+  const [smsSending, setSmsSending] = useState(false)
+
+  async function submitPassword(password: string, sendSms: boolean) {
+    if (sendSms && !person.phone) {
+      toast.error(t('users.phoneRequiredForSms'))
+      return
+    }
+    setPasswordSaving(true)
+    try {
+      const { data } = await api.patch<{ ok: true; smsQueued: boolean }>(
+        `/users/${person.id}/password`,
+        { password, sendSms },
+      )
+      if (sendSms && data.smsQueued) {
+        toast.success(t('users.passwordChangedSmsSent'))
+      } else if (sendSms) {
+        toast.success(t('users.passwordChanged'))
+        toast.error(t('users.passwordChangedSmsFailed'))
+      } else {
+        toast.success(t('users.passwordChanged'))
+      }
+      setPasswordOpen(false)
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('common.error')))
+    } finally {
+      setPasswordSaving(false)
+    }
+  }
+
+  function openSms() {
+    setSmsPhone(person.phone ?? '')
+    setSmsBody('')
+    setSmsOpen(true)
+  }
+
+  async function sendIdentitySms() {
+    const nextPhone = smsPhone.trim()
+    const nextBody = smsBody.trim()
+    if (!nextPhone) {
+      toast.error(t('sms.phoneRequired'))
+      return
+    }
+    if (!nextBody) {
+      toast.error(t('sms.bodyRequired'))
+      return
+    }
+    setSmsSending(true)
+    try {
+      await sms.mutateAsync({ phone: nextPhone, body: nextBody })
+      toast.success(t('sms.queued'))
+      setSmsOpen(false)
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, t('sms.sendFailed')))
+    } finally {
+      setSmsSending(false)
+    }
+  }
+
+  return (
+    <FormCard
+      icon={UserRound}
+      iconContent={
+        person.photoId ? (
+          <img
+            src={getImageUrl(person.photoId)}
+            alt={person.fullName}
+            className="size-full object-cover"
+          />
+        ) : undefined
+      }
+      title={
+        <button
+          type="button"
+          className="cursor-pointer rounded-md text-start hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
+          onClick={() => onLeaveTo(personPath(person))}
+        >
+          {person.fullName}
+        </button>
+      }
+      chips={
+        <>
+          <ReceptionKindChips
+            kinds={person.kinds}
+            roles={person.roles}
+            hasHonoraryService={person.hasHonoraryService}
+          />
+          {person.status === 'INACTIVE' ? (
+            <span className="inline-flex rounded-full bg-cream-100 px-2.5 py-1 text-[11px] font-medium text-ink-600 ring-1 ring-line">
+              {t('userStatuses.INACTIVE')}
+            </span>
+          ) : null}
+        </>
+      }
+    >
+      <div className="space-y-3 p-3 sm:p-4">
+        <div className="grid grid-cols-2 gap-1.5">
+          <FormFactTile
+            compact
+            icon={IdCard}
+            label={t('users.nationalId')}
+            copyValue={person.nationalId}
+            tone="teal"
+          />
+          <FormFactTile
+            compact
+            icon={Phone}
+            label={t('users.phone')}
+            copyValue={person.phone}
+            tone="mint"
+          />
+          <FormFactTile
+            compact
+            icon={UserRound}
+            label={t('users.gender')}
+            value={person.gender ? t(`userGenders.${person.gender}`) : empty}
+            empty={!person.gender}
+            tone="ink"
+          />
+          <FormFactTile
+            compact
+            icon={MapPin}
+            label={t('geo.city')}
+            value={nameOf(person.city)}
+            empty={!person.city}
+            tone="teal"
+          />
+        </div>
+        <div className="grid grid-cols-1 gap-2">
+          <OpenUserPanelButton
+            userId={person.id}
+            status={person.status}
+            variant="ghost"
+            className={identityActionClassName}
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            className={identityActionClassName}
+            onClick={() =>
+              onLeaveTo(`/reservations/new?forUser=${encodeURIComponent(person.id)}`)
+            }
+          >
+            <Plus className="size-4 shrink-0" aria-hidden />
+            {t('reception.createVisit')}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            className={identityActionClassName}
+            onClick={() => onLeaveTo(personPath(person))}
+          >
+            <UserRound className="size-4 shrink-0" aria-hidden />
+            {t('reception.viewPersonalInfo')}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            className={identityActionClassName}
+            onClick={() => setPasswordOpen(true)}
+          >
+            <KeyRound className="size-4 shrink-0" aria-hidden />
+            {t('users.changePassword')}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            className={identityActionClassName}
+            onClick={openSms}
+          >
+            <MessageSquare className="size-4 shrink-0" aria-hidden />
+            {t('pilgrims.sendSms')}
+          </Button>
+        </div>
+      </div>
+      {passwordOpen ? (
+        <SetUserPasswordModal
+          submitting={passwordSaving}
+          hasPhone={Boolean(person.phone)}
+          zClassName="z-[90]"
+          onClose={() => {
+            if (!passwordSaving) setPasswordOpen(false)
+          }}
+          onSubmit={submitPassword}
+        />
+      ) : null}
+      {smsOpen ? (
+        <SmsPreviewModal
+          title={t('pilgrims.sendSms')}
+          phone={smsPhone}
+          body={smsBody}
+          sending={smsSending}
+          zClassName="z-[90]"
+          templates={smsTemplates}
+          onPhoneChange={setSmsPhone}
+          onBodyChange={setSmsBody}
+          onClose={() => setSmsOpen(false)}
+          onSend={sendIdentitySms}
+        />
+      ) : null}
+    </FormCard>
   )
 }
 
@@ -765,34 +988,86 @@ function personPath(person: ReceptionPerson) {
   return `/users/${person.id}`
 }
 
-function PersonPhoto({ photoId, name }: { photoId: string | null; name: string }) {
-  if (photoId) {
-    return (
-      <img
-        src={getImageUrl(photoId)}
-        alt={name}
-        className="size-16 shrink-0 rounded-2xl object-cover ring-1 ring-teal-100"
-      />
-    )
-  }
+function isPlacementPending(
+  status: ReservationStatus | undefined,
+  placementStatus: PlacementStatus | null | undefined,
+  stays: ReceptionVisitStay[],
+) {
+  if (stays.length) return false
+  if (status !== 'COMPLETED') return false
+  return placementStatus === 'PENDING' || placementStatus === 'PARTIAL'
+}
+
+function elapsedSinceLabel(
+  fromIso: string,
+  locale: string,
+  t: (key: string, options?: { count?: string }) => string,
+  nowMs: number,
+) {
+  const parts = elapsedDurationParts(fromIso, nowMs)
+  if (!parts) return ''
+  const n = (value: number) => formatNumber(value, locale)
+  const chunks: string[] = []
+  if (parts.days > 0) chunks.push(t('reservations.elapsedDay', { count: n(parts.days) }))
+  if (parts.hours > 0) chunks.push(t('reservations.elapsedHour', { count: n(parts.hours) }))
+  if (parts.minutes > 0) chunks.push(t('reservations.elapsedMinute', { count: n(parts.minutes) }))
+  if (!chunks.length) chunks.push(t('reservations.elapsedSecond', { count: n(parts.seconds) }))
+  return chunks.join(t('reservations.elapsedJoin'))
+}
+
+function PlacementPendingBox({ completedAt }: { completedAt: string | null }) {
+  const { t, i18n } = useTranslation()
+  const locale = i18n.language.split('-')[0] ?? 'fa'
+  const [nowMs, setNowMs] = useState(() => Date.now())
+
+  useEffect(() => {
+    if (!completedAt) return
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000)
+    return () => window.clearInterval(id)
+  }, [completedAt])
+
+  const duration = completedAt ? elapsedSinceLabel(completedAt, locale, t, nowMs) : ''
+
   return (
-    <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-teal-500 text-white shadow-[0_10px_22px_rgba(46,189,182,0.32)]">
-      <UserRound className="size-7" aria-hidden />
-    </span>
+    <div
+      className="wizard-step-blink wizard-step-blink-waiting mt-2 rounded-2xl border border-gold-300 bg-gradient-to-e from-gold-50 via-white to-white px-3 py-3"
+      role="status"
+    >
+      <div className="flex items-center gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gold-500 text-white shadow-[0_6px_14px_rgba(196,146,26,0.28)]">
+          <Hourglass className="size-5" aria-hidden />
+        </span>
+        <div className="min-w-0">
+          <p className="text-sm font-bold text-gold-700">{t('reception.placementInProgress')}</p>
+          {duration ? (
+            <p className="mt-0.5 text-xs font-medium text-ink-600">
+              {t('reception.placementWaitElapsed', { duration })}
+            </p>
+          ) : null}
+        </div>
+      </div>
+    </div>
   )
 }
 
 function VisitStays({
-  stays,
-  year,
+  visit,
+  smsPhone,
 }: {
-  stays: ReceptionVisitStay[]
-  year: number
+  visit: ReceptionVisit
+  smsPhone: string
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const locale = i18n.language.split('-')[0] ?? 'fa'
+  const stays = visit.stays ?? []
+  const year = visit.year
   const [openId, setOpenId] = useState<string | null>(null)
   const open = stays.find((item) => item.id === openId) ?? null
   const rows: Array<ReceptionVisitStay | null> = stays.length ? stays : [null]
+
+  if (isPlacementPending(visit.status, visit.placementStatus, stays)) {
+    return <PlacementPendingBox completedAt={visit.completedAt} />
+  }
 
   return (
     <>
@@ -800,9 +1075,9 @@ function VisitStays({
         {rows.map((stay) => (
           <div
             key={stay?.id ?? 'empty'}
-            className="relative z-[2] flex items-center gap-2 rounded-2xl border border-teal-100 bg-teal-50/60 p-2"
+            className="relative z-[2] flex min-w-0 flex-col gap-2 rounded-2xl border border-teal-100 bg-teal-50/60 p-2 sm:flex-row sm:items-start"
           >
-            <div className="grid min-w-0 flex-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid min-w-0 w-full flex-1 grid-cols-1 gap-1.5 sm:grid-cols-2">
               {stay ? (
                 <VisitStayFields stay={stay} />
               ) : (
@@ -817,19 +1092,34 @@ function VisitStays({
               )}
             </div>
             {stay ? (
-              <Button
-                type="button"
-                variant="ghost"
-                className="shrink-0"
-                onClick={(event) => {
-                  event.preventDefault()
-                  event.stopPropagation()
-                  setOpenId(stay.id)
-                }}
-              >
-                <Eye className="size-4" aria-hidden />
-                {t('reception.stayDetails')}
-              </Button>
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 max-sm:w-full">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="max-sm:!size-9 max-sm:!gap-0 max-sm:!p-0"
+                  aria-label={t('reception.stayDetails')}
+                  title={t('reception.stayDetails')}
+                  onClick={(event) => {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    setOpenId(stay.id)
+                  }}
+                >
+                  <Eye className="size-4" aria-hidden />
+                  <span className="hidden sm:inline">{t('reception.stayDetails')}</span>
+                </Button>
+                <StayAccommodationShareActions
+                  appearance="icons"
+                  phone={smsPhone}
+                  body={buildStayPlaceSmsBody(stay.accommodation, t, stay.gender)}
+                  templates={receptionSmsTemplates(
+                    visit,
+                    buildStayPlaceSmsBody(stay.accommodation, t, stay.gender),
+                    locale,
+                    t,
+                  )}
+                />
+              </div>
             ) : null}
           </div>
         ))}
@@ -840,6 +1130,14 @@ function VisitStays({
           name={open.accommodation.name}
           tone={open.gender === 'FEMALE' ? 'mint' : 'teal'}
           manager={stayManager(open.accommodation, year)}
+          smsPhone={smsPhone}
+          smsGender={open.gender}
+          smsTemplates={receptionSmsTemplates(
+            visit,
+            buildStayPlaceSmsBody(open.accommodation, t, open.gender),
+            locale,
+            t,
+          )}
           onClose={() => setOpenId(null)}
         />
       ) : null}
@@ -876,15 +1174,14 @@ function VisitStayFields({ stay }: { stay: ReceptionVisitStay }) {
         empty={!place.phone?.trim()}
         tone="teal"
       />
-      {neshan ? (
-        <FormFactTile
-          compact
-          icon={Navigation}
-          label={t('accommodations.neshanAddress')}
-          value={<StayTextOrLink value={neshan} />}
-          tone="mint"
-        />
-      ) : null}
+      <FormFactTile
+        compact
+        icon={Navigation}
+        label={t('accommodations.neshanAddress')}
+        value={neshan ? <StayTextOrLink value={neshan} /> : '—'}
+        empty={!neshan}
+        tone="mint"
+      />
     </>
   )
 }
@@ -895,12 +1192,14 @@ function VisitList({
   showApprovedCounts = false,
   showParty = false,
   highlightCode = '',
+  smsPhone = '',
 }: {
   visits: ReceptionVisit[]
   emptyText: string
   showApprovedCounts?: boolean
   showParty?: boolean
   highlightCode?: string
+  smsPhone?: string
 }) {
   const { t, i18n } = useTranslation()
   const locale = i18n.language.split('-')[0] ?? 'fa'
@@ -909,11 +1208,17 @@ function VisitList({
     return <FormEmptyHint>{emptyText}</FormEmptyHint>
   }
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+    <ul
+      className={
+        showApprovedCounts
+          ? 'space-y-2'
+          : 'divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white'
+      }
+    >
       {visits.map((visit) => {
         const originName = visit.originCity ? nameOf(visit.originCity) : ''
         const routeName = visit.walkingRoute?.name?.trim() ?? ''
-        const caravanName = visit.partyKind === 'caravan' ? visit.partyName?.trim() ?? '' : ''
+        const caravanName = visit.partyName?.trim() ?? ''
         const managerName = visit.caravanManagerName?.trim() ?? ''
         const managerPhone = visit.caravanManagerPhone?.trim() ?? ''
         const hasParty = showParty && Boolean(caravanName || managerName || managerPhone)
@@ -923,24 +1228,27 @@ function VisitList({
           Boolean(visit.walkingStartDate) ||
           Boolean(originName) ||
           Boolean(routeName) ||
-          hasParty
+          hasParty ||
+          (showApprovedCounts && Boolean(caravanName))
         const highlighted = Boolean(highlightCode && visit.code === highlightCode)
         return (
           <li
             key={visit.id}
-            className={`relative px-4 py-2.5 ${
-              highlighted
-                ? 'bg-teal-50'
-                : showApprovedCounts
-                  ? 'hover:bg-teal-50/70'
-                  : ''
-            } ${showApprovedCounts ? 'cursor-pointer' : ''}`}
+            className={
+              showApprovedCounts
+                ? `relative min-w-0 cursor-pointer rounded-2xl border px-4 py-2.5 transition ${
+                    highlighted
+                      ? 'border-teal-400 bg-teal-50 shadow-[0_4px_12px_rgba(46,189,182,0.16)]'
+                      : 'border-teal-100 bg-white hover:border-teal-400 hover:bg-teal-50/50 hover:shadow-[0_4px_12px_rgba(46,189,182,0.16)]'
+                  }`
+                : `relative px-4 py-2.5 ${highlighted ? 'bg-teal-50' : ''}`
+            }
           >
             {showApprovedCounts ? (
               <Link
                 to={`/reservations/${visit.id}`}
                 aria-label={t('reception.openReservation')}
-                className="absolute inset-0 z-[1] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-300"
+                className="absolute inset-0 z-[1] cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
               />
             ) : null}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
@@ -954,6 +1262,15 @@ function VisitList({
               </p>
               <ReservationTypeBadge type={visit.type} />
               <ReservationStatusBadge status={visit.status} />
+              {visit.status === 'COMPLETED' && visit.completedAt ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-mint-100 px-2.5 py-0.5 text-xs font-semibold text-mint-700">
+                  <CalendarRange className="size-3 shrink-0" aria-hidden />
+                  <span className="font-medium text-mint-800/80">
+                    {t('reception.completedAt')}
+                  </span>
+                  <DateText value={visit.completedAt} withTime />
+                </span>
+              ) : null}
               {showApprovedCounts ? null : (
                 <span className="min-w-0 flex-1 text-sm text-ink-600">
                   {visit.partyName ?? '—'}
@@ -961,10 +1278,6 @@ function VisitList({
               )}
               {showApprovedCounts ? (
                 <div className="ms-auto flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                  <span className="inline-flex items-center gap-1 text-sm font-bold text-teal-700">
-                    {t('reception.openReservation')}
-                    <ExternalLink className="size-3.5" aria-hidden />
-                  </span>
                   <span className="grid grid-cols-[auto_auto_auto] items-center gap-x-3 gap-y-3 text-xs font-medium text-ink-800">
                     <span className="font-normal text-ink-500">
                       {t('reception.approvedLabel')}
@@ -1011,7 +1324,22 @@ function VisitList({
             </div>
             {hasMeta ? (
               <div className="mt-2 space-y-1.5">
-                <div className="grid gap-1.5 sm:grid-cols-3">
+                <div
+                  className={`grid gap-1.5 ${
+                    showApprovedCounts && caravanName
+                      ? 'sm:grid-cols-2 xl:grid-cols-4'
+                      : 'sm:grid-cols-3'
+                  }`}
+                >
+                  {showApprovedCounts && caravanName ? (
+                    <FormFactTile
+                      compact
+                      icon={Tent}
+                      label={t('reservations.caravan')}
+                      value={caravanName}
+                      tone="ink"
+                    />
+                  ) : null}
                   <FormFactTile
                     compact
                     icon={CalendarRange}
@@ -1104,7 +1432,10 @@ function VisitList({
                 ) : null}
               </div>
             ) : null}
-            <VisitStays stays={visit.stays ?? []} year={visit.year} />
+            <VisitStays
+              visit={visit}
+              smsPhone={visit.caravanManagerPhone?.trim() || smsPhone}
+            />
           </li>
         )
       })}

@@ -385,7 +385,6 @@ export function ReservationReviewModal({
             reservationId={reservation.id}
             onChanged={() => onPermitChanged?.()}
             onNext={() => setStep('file')}
-            onCancel={onClose}
             onViewLicense={setViewingLicense}
           />
         ) : (

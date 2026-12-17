@@ -2,12 +2,12 @@ import {
   AlignLeft,
   Building2,
   CalendarDays,
+  Check,
   FileBadge2,
   FileImage,
   IdCard,
   MapPin,
   Phone,
-  Search,
   Tent,
   UserRound,
 } from 'lucide-react'
@@ -19,6 +19,7 @@ import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
   AppForm,
+  Button,
   FormActions,
   FormField,
   PageHeader,
@@ -31,18 +32,26 @@ import {
   FormFactTile,
   FormMetaChip,
   FormSectionTitle,
-  formCardBodyClassName,
 } from '../../components/ui/FormLayout'
 import { FileDropField } from '../../components/ui/FileDropField'
+import { SearchBar } from '../../components/ui/ListControls'
 import { PersianDateField } from '../../components/ui/PersianDateField'
-import { SearchSelect } from '../../components/ui/SearchSelect'
 import { api, getApiErrorMessage, getImageUrl } from '../../lib/api'
-import { localizeDigits, toIsoDateOnly } from '../../lib/datetime'
+import { localizeDigits, toIsoDateOnly, toLatinDigits } from '../../lib/datetime'
 import { optimizeImageFile } from '../../lib/optimize-image'
 import { useGeoName } from '../../lib/geo'
-import { isValidIranianNationalId, normalizeNationalId } from '../../lib/national-id'
-import type { CaravanManagerLookup, IssuedLicenseCaravan } from '../../types/app'
+import { isValidIranianNationalId } from '../../lib/national-id'
+import type {
+  CaravanManagerLookup,
+  CaravanManagerLookupResult,
+  IssuedLicenseCaravan,
+} from '../../types/app'
 import { CaravanStatusBadge } from '../caravans/CaravanStatusBadge'
+
+function isNationalIdQuery(value: string) {
+  const digits = toLatinDigits(value.trim()).replace(/[\s-]/g, '')
+  return /^\d{9,10}$/.test(digits)
+}
 
 function emptyToNull(value: string) {
   const trimmed = value.trim()
@@ -57,9 +66,8 @@ export function IssueLicensePage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const nameOf = useGeoName()
-  const [nationalId, setNationalId] = useState('')
-  const [caravanName, setCaravanName] = useState('')
-  const [lookup, setLookup] = useState<CaravanManagerLookup | null>(null)
+  const [term, setTerm] = useState('')
+  const [matches, setMatches] = useState<CaravanManagerLookup[] | null>(null)
   const [looking, setLooking] = useState(false)
   const [caravanId, setCaravanId] = useState('')
   const [description, setDescription] = useState('')
@@ -68,35 +76,63 @@ export function IssueLicensePage() {
   const [uploading, setUploading] = useState(false)
   const [saving, setSaving] = useState(false)
 
-  const selectedCaravan = lookup?.caravans.find((item) => item.id === caravanId) ?? null
+  const caravanOptions = (matches ?? []).flatMap((item) =>
+    item.caravans.map((caravan) => ({
+      caravan,
+      manager: item.manager,
+      label:
+        (matches?.length ?? 0) > 1
+          ? `${caravan.name} — ${item.manager.fullName}`
+          : caravan.name,
+    })),
+  )
+  const onlyCaravan = caravanOptions.length === 1 ? caravanOptions[0] : null
+  const selectedOption =
+    onlyCaravan ?? caravanOptions.find((item) => item.caravan.id === caravanId) ?? null
+  const selectedCaravanId = selectedOption?.caravan.id ?? ''
+  const selectedCaravan = selectedOption?.caravan ?? null
+  const selectedManager =
+    matches?.length === 1 ? matches[0].manager : (selectedOption?.manager ?? null)
   const empty = '—'
 
-  async function onLookup(event: FormEvent) {
-    event.preventDefault()
-    const id = nationalId.trim() ? normalizeNationalId(nationalId) : ''
-    const name = caravanName.trim()
-    if (!id && !name) {
+  function clearLookup() {
+    setMatches(null)
+    setCaravanId('')
+  }
+
+  async function onLookup() {
+    const q = term.trim()
+    if (q.length < 2) {
       toast.error(t('licenses.lookupRequired'))
       return
     }
-    if (id && !isValidIranianNationalId(id)) {
+    if (isNationalIdQuery(q) && !isValidIranianNationalId(q)) {
       toast.error(t('licenses.nationalIdInvalid'))
       return
     }
     setLooking(true)
-    setLookup(null)
-    setCaravanId('')
+    clearLookup()
     try {
-      const { data } = await api.get<CaravanManagerLookup>('/issued-licenses/lookup', {
-        params: {
-          ...(id ? { nationalId: id } : {}),
-          ...(name ? { caravanName: name } : {}),
-        },
+      const { data } = await api.get<CaravanManagerLookupResult>('/issued-licenses/lookup', {
+        params: { q },
       })
-      setLookup(data)
-      if (data.caravans.length === 1) {
-        setCaravanId(data.caravans[0].id)
-      }
+      const items = data.items.map((item) => ({
+        ...item,
+        caravans: item.caravans.filter((caravan) => caravan.isActive),
+      }))
+      const allCaravans = items.flatMap((item) => item.caravans)
+      const named =
+        items.length === 1
+          ? items[0].caravans.filter((caravan) => caravan.name.includes(q))
+          : []
+      const nextCaravanId =
+        allCaravans.length === 1
+          ? allCaravans[0].id
+          : named.length === 1
+            ? named[0].id
+            : ''
+      setMatches(items)
+      setCaravanId(nextCaravanId)
     } catch (error) {
       toast.error(getApiErrorMessage(error, t('licenses.managerNotFound')))
     } finally {
@@ -121,7 +157,7 @@ export function IssueLicensePage() {
 
   async function onIssue(event: FormEvent) {
     event.preventDefault()
-    if (!lookup || !caravanId) return
+    if (!selectedManager || !selectedCaravanId) return
     if (!issuedAt) {
       toast.error(t('licenses.issuedAtRequired'))
       return
@@ -129,7 +165,7 @@ export function IssueLicensePage() {
     setSaving(true)
     try {
       const { data } = await api.post<{ id: string }>('/issued-licenses', {
-        caravanId,
+        caravanId: selectedCaravanId,
         issuedAt,
         description: emptyToNull(description),
         fileId: emptyToNull(fileId),
@@ -149,101 +185,84 @@ export function IssueLicensePage() {
         icon={FileBadge2}
         title={t('menus.issueLicense')} subtitle={t('licenses.issueSubtitle')} />
 
-      <FormCard icon={Search} title={t('licenses.lookup')} subtitle={t('licenses.issueSubtitle')}>
-        <AppForm onSubmit={onLookup} className={formCardBodyClassName}>
-          <FormField icon={IdCard} label={t('users.nationalId')} htmlFor="license-nationalId">
-            <input
-              id="license-nationalId"
-              className={fieldClassName}
-              value={nationalId}
-              onChange={(e) => {
-                setNationalId(e.target.value)
-                setLookup(null)
-                setCaravanId('')
-              }}
-              inputMode="numeric"
-            />
-          </FormField>
-          <FormField icon={Tent} label={t('caravans.name')} htmlFor="license-caravanName">
-            <input
-              id="license-caravanName"
-              className={fieldClassName}
-              value={caravanName}
-              onChange={(e) => {
-                setCaravanName(e.target.value)
-                setLookup(null)
-                setCaravanId('')
-              }}
-            />
-          </FormField>
-          <FormActions
-            submitLabel={t('licenses.lookup')}
-            submitting={looking}
-            onCancel={() => history.back()}
-            cancelLabel={t('common.cancel')}
-          />
-        </AppForm>
-      </FormCard>
+      <SearchBar
+        inputId="license-issue-search"
+        term={term}
+        onTermChange={setTerm}
+        onSubmit={() => {
+          if (!looking) void onLookup()
+        }}
+        label={t('licenses.lookup')}
+        placeholder={t('licenses.lookupPlaceholder')}
+      />
 
-      {lookup ? (
-        <>
-          <FormCard
-            icon={UserRound}
-            title={t('licenses.managerInfo')}
-            subtitle={lookup.manager.fullName}
-            chips={
-              <>
-                {lookup.manager.nationalId ? (
-                  <FormMetaChip icon={IdCard} copyValue={lookup.manager.nationalId} />
-                ) : null}
-                {lookup.manager.phone ? (
-                  <FormMetaChip icon={Phone} copyValue={lookup.manager.phone} />
-                ) : null}
-                {lookup.manager.city ? (
-                  <FormMetaChip icon={MapPin} label={nameOf(lookup.manager.city)} />
-                ) : null}
-              </>
-            }
-          >
-            <div className="space-y-3 p-5 sm:p-6">
-              <div className="flex items-center gap-4 rounded-2xl border border-teal-100 bg-gradient-to-e from-teal-50 to-white p-3">
-                <ManagerPhoto
-                  photoId={lookup.manager.photoId}
-                  firstName={lookup.manager.firstName}
-                  lastName={lookup.manager.lastName}
-                />
-                <div className="min-w-0">
-                  <p className="flex items-center gap-1.5 text-[11px] text-ink-500">
-                    <MapPin className="size-3.5 text-teal-600" aria-hidden />
-                    {t('geo.city')}
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-ink-900">
-                    {lookup.manager.city ? nameOf(lookup.manager.city) : empty}
-                  </p>
+      {matches ? (
+        <div
+          className={
+            selectedManager
+              ? 'grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'
+              : undefined
+          }
+        >
+          {selectedManager ? (
+            <FormCard
+              icon={UserRound}
+              title={t('licenses.managerInfo')}
+              subtitle={selectedManager.fullName}
+              chips={
+                <>
+                  {selectedManager.nationalId ? (
+                    <FormMetaChip icon={IdCard} copyValue={selectedManager.nationalId} />
+                  ) : null}
+                  {selectedManager.phone ? (
+                    <FormMetaChip icon={Phone} copyValue={selectedManager.phone} />
+                  ) : null}
+                  {selectedManager.city ? (
+                    <FormMetaChip icon={MapPin} label={nameOf(selectedManager.city)} />
+                  ) : null}
+                </>
+              }
+            >
+              <div className="space-y-3 p-5 sm:p-6">
+                <div className="flex items-center gap-4 rounded-2xl border border-teal-100 bg-gradient-to-e from-teal-50 to-white p-3">
+                  <ManagerPhoto
+                    photoId={selectedManager.photoId}
+                    firstName={selectedManager.firstName}
+                    lastName={selectedManager.lastName}
+                  />
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 text-[11px] text-ink-500">
+                      <MapPin className="size-3.5 text-teal-600" aria-hidden />
+                      {t('geo.city')}
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-ink-900">
+                      {selectedManager.city ? nameOf(selectedManager.city) : empty}
+                    </p>
+                  </div>
+                </div>
+                <div className="grid gap-2 sm:gap-3">
+                  <FormFactTile
+                    icon={UserRound}
+                    label={t('users.fullName')}
+                    value={selectedManager.fullName}
+                    tone="teal"
+                  />
+                  <FormFactTile
+                    icon={IdCard}
+                    label={t('users.nationalId')}
+                    copyValue={selectedManager.nationalId}
+                    tone="mint"
+                  />
+                  <FormFactTile
+                    icon={Phone}
+                    label={t('users.phone')}
+                    copyValue={selectedManager.phone}
+                    tone="ink"
+                  />
                 </div>
               </div>
-              <div className="grid gap-2 sm:grid-cols-2 sm:gap-3">
-                <FormFactTile
-                  icon={UserRound}
-                  label={t('users.fullName')}
-                  value={lookup.manager.fullName}
-                  tone="teal"
-                />
-                <FormFactTile
-                  icon={IdCard}
-                  label={t('users.nationalId')}
-                  copyValue={lookup.manager.nationalId}
-                  tone="mint"
-                />
-                <FormFactTile
-                  icon={Phone}
-                  label={t('users.phone')}
-                  copyValue={lookup.manager.phone}
-                  tone="ink"
-                />
-              </div>
-            </div>
-          </FormCard>
+            </FormCard>
+          ) : null}
 
           <FormCard
             icon={FileBadge2}
@@ -251,24 +270,48 @@ export function IssueLicensePage() {
             subtitle={t('licenses.caravanInfo')}
           >
             <AppForm onSubmit={onIssue} className="space-y-5 p-5 sm:p-6">
-              {lookup.caravans.length ? (
+              {caravanOptions.length ? (
                 <>
-                  <FormField icon={Tent} label={t('licenses.caravan')} htmlFor="license-caravan">
-                    <SearchSelect
-                      id="license-caravan"
-                      value={caravanId}
-                      required
-                      onChange={setCaravanId}
-                      placeholder={t('licenses.selectCaravan')}
-                      options={[
-                        { value: '', label: t('licenses.selectCaravan') },
-                        ...lookup.caravans.map((caravan) => ({
-                          value: caravan.id,
-                          label: caravan.name,
-                        })),
-                      ]}
-                    />
-                  </FormField>
+                  {caravanOptions.length > 1 ? (
+                    <FormField icon={Tent} label={t('licenses.caravan')}>
+                      <div className="relative">
+                        <div
+                          className="flex flex-wrap gap-2"
+                          role="radiogroup"
+                          aria-label={t('licenses.selectCaravan')}
+                        >
+                          {caravanOptions.map((item) => {
+                            const selected = item.caravan.id === selectedCaravanId
+                            return (
+                              <Button
+                                key={item.caravan.id}
+                                type="button"
+                                variant={selected ? 'soft' : 'ghost'}
+                                data-enter-ignore=""
+                                aria-pressed={selected}
+                                onClick={() => setCaravanId(item.caravan.id)}
+                              >
+                                {selected ? (
+                                  <Check className="size-4" aria-hidden />
+                                ) : (
+                                  <Tent className="size-4" aria-hidden />
+                                )}
+                                {item.label}
+                              </Button>
+                            )
+                          })}
+                        </div>
+                        <input
+                          tabIndex={-1}
+                          required
+                          value={selectedCaravanId}
+                          onChange={() => undefined}
+                          aria-hidden
+                          className="pointer-events-none absolute h-px w-px overflow-hidden opacity-0"
+                        />
+                      </div>
+                    </FormField>
+                  ) : null}
 
                   {selectedCaravan ? <CaravanSummary caravan={selectedCaravan} /> : null}
 
@@ -313,19 +356,14 @@ export function IssueLicensePage() {
                     </FormField>
                   </div>
 
-                  <FormActions
-                    submitLabel={t('licenses.issue')}
-                    submitting={saving}
-                    onCancel={() => navigate('/licenses/issued')}
-                    cancelLabel={t('common.cancel')}
-                  />
+                  <FormActions submitLabel={t('licenses.issue')} submitting={saving} />
                 </>
               ) : (
                 <FormEmptyHint>{t('licenses.noCaravans')}</FormEmptyHint>
               )}
             </AppForm>
           </FormCard>
-        </>
+        </div>
       ) : null}
     </div>
   )

@@ -5,6 +5,7 @@ import { Button, FormField, fieldClassName } from './Form'
 
 export function confirmToast({
   title,
+  description,
   confirmLabel,
   cancelLabel,
   onConfirm,
@@ -12,6 +13,7 @@ export function confirmToast({
   prompt,
 }: {
   title: string
+  description?: string
   confirmLabel: string
   cancelLabel: string
   onConfirm: (value?: string) => void | Promise<void>
@@ -32,6 +34,7 @@ export function confirmToast({
       <ConfirmToastCard
         id={id}
         title={title}
+        description={description}
         confirmLabel={confirmLabel}
         cancelLabel={cancelLabel}
         confirmVariant={confirmVariant}
@@ -47,6 +50,7 @@ export function confirmToast({
 function ConfirmToastCard({
   id,
   title,
+  description,
   confirmLabel,
   cancelLabel,
   confirmVariant,
@@ -56,6 +60,7 @@ function ConfirmToastCard({
 }: {
   id: string | number
   title: string
+  description?: string
   confirmLabel: string
   cancelLabel: string
   confirmVariant: 'primary' | 'danger'
@@ -98,7 +103,12 @@ function ConfirmToastCard({
             <Check className="size-5" aria-hidden />
           )}
         </div>
-        <p className="pt-1.5 text-sm font-medium text-ink-900">{title}</p>
+        <div className="min-w-0 flex-1 pt-1.5">
+          <p className="text-sm font-medium text-ink-900">{title}</p>
+          {description ? (
+            <p className="mt-1 text-xs leading-5 text-ink-500">{description}</p>
+          ) : null}
+        </div>
       </div>
       {prompt ? (
         <div className="mt-3">

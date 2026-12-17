@@ -39,17 +39,18 @@ import { api, getApiErrorMessage } from '../../lib/api'
 import { addDaysIso, currentPersianYear, formatNumber, localizeDigits } from '../../lib/datetime'
 import { isIranCountry, useGeoName } from '../../lib/geo'
 import { isCaravanManager } from '../../lib/roles'
-import type {
-  Country,
-  ManagedUser,
-  Paginated,
-  ReceptionCapacity,
-  ReceptionCapacitySlice,
-  ReceptionSettings,
-  Reservation,
-  ReservationStatus,
-  ReservationType,
-  WalkingRoute,
+import {
+  caravanStatuses,
+  type Country,
+  type ManagedUser,
+  type Paginated,
+  type ReceptionCapacity,
+  type ReceptionCapacitySlice,
+  type ReceptionSettings,
+  type Reservation,
+  type ReservationStatus,
+  type ReservationType,
+  type WalkingRoute,
 } from '../../types/app'
 import { useCaravanNewHeadcountLimit } from './caravan-headcount-limit'
 import {
@@ -60,6 +61,8 @@ import {
   isOwnerCreateDraft,
   partyMaxSize,
   isReceptionTypeAvailable,
+  leaderCountError,
+  partyLeaderGender,
   pilgrimOriginCountryId,
 } from './reservation-steps'
 import {
@@ -84,6 +87,7 @@ import {
   ReservationTravelInfoFields,
   ReservationApplicantFields,
   walkingRouteOriginError,
+  focusWalkingRouteField,
   type TravelValues,
 } from './ReservationTravelFields'
 import {
@@ -98,6 +102,7 @@ import {
   type ManagerProfileDraft,
 } from './ReservationManagerProfileStep'
 import { StepProgressChart } from './StepProgressChart'
+import { ReservationCodeBadge } from './ReservationCodeBadge'
 import { useDeleteOwnerDraft } from './useDeleteOwnerDraft'
 
 const defaultTypes: ReservationType[] = ['INDIVIDUAL', 'GROUP', 'CARAVAN']
@@ -160,7 +165,11 @@ function reservationFromConflict(error: unknown): OpenReservation | null {
 
 async function fetchMyCaravans(userId?: string) {
   const { data } = await api.get<Paginated<MineCaravan>>('/caravans/mine', {
-    params: { pageSize: 100, ...(userId ? { userId } : {}) },
+    params: {
+      pageSize: 100,
+      status: caravanStatuses.ACTIVE,
+      ...(userId ? { userId } : {}),
+    },
   })
   return data.items
 }
@@ -445,7 +454,7 @@ export function ReservationCreatePage() {
   const deleteDraft = useDeleteOwnerDraft()
   const reservationYear = draftId ? draftYear : year
   const myCaravansQuery = useQuery({
-    queryKey: ['caravans', 'mine', 'lookup'],
+    queryKey: ['caravans', 'mine', 'lookup', caravanStatuses.ACTIVE],
     enabled: !isAdminCreate,
     queryFn: () => fetchMyCaravans(),
   })
@@ -488,9 +497,7 @@ export function ReservationCreatePage() {
     },
   })
   const openCheckPending =
-    !draftParam &&
-    Boolean(openSubjectId) &&
-    (!openReservationQuery.isSuccess || openReservationQuery.isFetching)
+    !draftParam && Boolean(openSubjectId) && !openReservationQuery.isFetched
   const openReservation =
     !openCheckPending && blocksNewReservation(openReservationQuery.data)
       ? openReservationQuery.data
@@ -668,6 +675,12 @@ export function ReservationCreatePage() {
   const includeManagerStep = managerProfileIncomplete || step === 'manager'
   const awaitingManagerProfile =
     Boolean(managerUserId) && !managerAccount && managerProfileQuery.isLoading
+  const leaderGender = partyLeaderGender(
+    type,
+    type === 'CARAVAN'
+      ? (managerAccount ?? draftQuery.data?.caravanManager)
+      : (draftQuery.data?.group?.manager ?? managerAccount),
+  )
   const createOptions = (
     nextType: ReservationType | '' = type,
     skipParty = skipCaravanParty,
@@ -788,11 +801,8 @@ export function ReservationCreatePage() {
 
   useEffect(() => {
     if (!draftParam || !draftQuery.isError) return
-    const params = new URLSearchParams(searchParams)
-    params.delete('draft')
-    const search = params.toString()
-    navigate({ pathname: location.pathname, search: search ? `?${search}` : '' }, { replace: true })
-  }, [draftParam, draftQuery.isError, location.pathname, navigate, searchParams])
+    navigate(createBase, { replace: true })
+  }, [createBase, draftParam, draftQuery.isError, navigate])
 
   useEffect(() => {
     if (type !== 'CARAVAN' || !skipCaravanParty || !soleCaravan) return
@@ -850,8 +860,9 @@ export function ReservationCreatePage() {
 
   useEffect(() => {
     if (!type || !steps.length || steps.includes(step)) return
+    if (submitting) return
     setStep(step === 'license' ? steps[steps.length - 1] : steps[0])
-  }, [type, steps, step])
+  }, [type, steps, step, submitting])
 
   const capacity = useQuery({
     queryKey: ['reception-settings', year, 'capacity'],
@@ -982,20 +993,25 @@ export function ReservationCreatePage() {
       ...(isAdminCreate && forUserId && !draftId ? { createdById: forUserId } : {}),
     }
     try {
-      let savedId: string
+      let saved: Reservation
       if (draftId) {
         const { createdById: _createdById, ...patch } = payload
         const { data } = await api.patch<Reservation>(`/reservations/${draftId}`, patch)
-        savedId = data.id
+        saved = data
       } else {
         const { data } = await api.post<Reservation>('/reservations', payload)
+        saved = data
         setDraftId(data.id)
+        queryClient.setQueryData(['reservations', data.id, 'create-draft'], data)
         navigate(createWizardPath(data.id, createBase, forUserId || undefined), { replace: true })
-        await refresh()
-        savedId = data.id
+        if (!isAdminCreate) void refresh()
       }
-      await queryClient.invalidateQueries({ queryKey: ['reservations'] })
-      return savedId
+      queryClient.setQueryData(['reservations', saved.id, 'create-draft'], saved)
+      void queryClient.invalidateQueries({
+        queryKey: ['reservations'],
+        predicate: (query) => query.queryKey[1] !== saved.id,
+      })
+      return saved.id
     } catch (error) {
       const existing = reservationFromConflict(error)
       if (existing) {
@@ -1013,14 +1029,14 @@ export function ReservationCreatePage() {
         return (
           myCaravansQuery.data ??
           (await queryClient.fetchQuery({
-            queryKey: ['caravans', 'mine', 'lookup'],
+            queryKey: ['caravans', 'mine', 'lookup', caravanStatuses.ACTIVE],
             queryFn: () => fetchMyCaravans(),
           }))
         )
       }
       if (!forUserId) return []
       return await queryClient.fetchQuery({
-        queryKey: ['caravans', 'mine', 'lookup', 'subject', forUserId],
+        queryKey: ['caravans', 'mine', 'lookup', 'subject', forUserId, caravanStatuses.ACTIVE],
         queryFn: () => fetchMyCaravans(forUserId),
       })
     } catch (error) {
@@ -1197,6 +1213,16 @@ export function ReservationCreatePage() {
         toast.error(t('reservations.countInvalid'))
         return false
       }
+      const leaderError = leaderCountError(type, leaderGender, male, female)
+      if (leaderError) {
+        toast.error(
+          t('reservations.countLeaderMin', {
+            role: t(leaderError.roleKey),
+            people: t(leaderError.peopleKey),
+          }),
+        )
+        return false
+      }
       if (type === 'CARAVAN' && values.caravanId && caravanLimit.isPending) return false
       const max = type === 'CARAVAN' ? caravanMax : partyMaxSize(type)
       if (max && male + female > max) {
@@ -1216,6 +1242,7 @@ export function ReservationCreatePage() {
       })
       if (dateError) {
         toast.error(dateError)
+        if (!values.walkingRouteId) focusWalkingRouteField()
         return false
       }
     }
@@ -1262,6 +1289,7 @@ export function ReservationCreatePage() {
       })
       if (dateError) {
         toast.error(dateError)
+        if (!values.walkingRouteId) focusWalkingRouteField()
         return false
       }
       if (values.walkingRouteId && pilgrimCountryId) {
@@ -1289,6 +1317,7 @@ export function ReservationCreatePage() {
         )
         if (routeError) {
           toast.error(routeError)
+          focusWalkingRouteField()
           return false
         }
       }
@@ -1599,7 +1628,10 @@ export function ReservationCreatePage() {
               ) : null}
             </span>
           ) : draftId ? (
-            t('reservations.draftResume')
+            <span className="flex flex-wrap items-center gap-2">
+              <span>{t('reservations.draftPreRegister')}</span>
+              <ReservationCodeBadge code={draftQuery.data?.code} size="md" />
+            </span>
           ) : undefined
         }
         action={
@@ -1647,7 +1679,8 @@ export function ReservationCreatePage() {
 
       <AppForm
         key={step}
-        autoFocusFirst={step !== 'type'}
+        autoFocusFirst={step !== 'type' && step !== 'services'}
+        data-enter-immediate={step === 'dates' || step === 'services' ? '' : undefined}
         onSubmit={submit}
         className={`animate-page-fade-in ${
           step === 'type' || step === 'party' ? 'space-y-4' : `space-y-4 p-6 ${cardClassName}`
@@ -1659,7 +1692,7 @@ export function ReservationCreatePage() {
               <LoadingState />
             ) : availableTypes.length === 0 ? (
               <CreateUnavailableNotice />
-            ) : availableTypes.length === 1 && !type ? (
+            ) : availableTypes.length === 1 && (!type || submitting) ? (
               caravanTypeBlocked ? (
                 <CreateUnavailableNotice message={t('reservations.caravanCreateUnavailable')} />
               ) : (
@@ -1764,6 +1797,7 @@ export function ReservationCreatePage() {
               onChange={patchValues}
               type={type}
               caravanMax={caravanMax}
+              leaderGender={leaderGender}
             />
           </>
         ) : null}
@@ -1817,6 +1851,7 @@ export function ReservationCreatePage() {
         <div className="flex flex-wrap items-center justify-between gap-3 pt-6">
           <Button
             type="submit"
+            autoFocus={step === 'services'}
             disabled={submitting || (step === 'type' && !type) || (lastStep && awaitingManagerProfile)}
           >
             {lastStep

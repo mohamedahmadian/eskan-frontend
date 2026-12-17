@@ -6,6 +6,7 @@ import {
   type ReservationPerson,
   type ReservationStatus,
   type ReservationType,
+  type UserGender,
 } from '../../types/app'
 
 export const inProgressFilter = 'IN_PROGRESS'
@@ -41,6 +42,42 @@ export const GROUP_MAX_SIZE = 20
 export function partyMaxSize(type: ReservationType | '' | null | undefined) {
   if (type === 'GROUP') return GROUP_MAX_SIZE
   return undefined
+}
+
+export function partyLeaderGender(
+  type: ReservationType | '' | null | undefined,
+  person?: { gender?: UserGender | null } | null,
+): UserGender | null {
+  if (type !== 'CARAVAN' && type !== 'GROUP') return null
+  if (person?.gender === 'MALE' || person?.gender === 'FEMALE') return person.gender
+  return null
+}
+
+export function leaderCountMins(
+  type: ReservationType | '' | null | undefined,
+  gender?: UserGender | null,
+) {
+  if ((type !== 'CARAVAN' && type !== 'GROUP') || (gender !== 'MALE' && gender !== 'FEMALE')) {
+    return { maleMin: 0, femaleMin: 0 }
+  }
+  return {
+    maleMin: gender === 'MALE' ? 1 : 0,
+    femaleMin: gender === 'FEMALE' ? 1 : 0,
+  }
+}
+
+export function leaderCountError(
+  type: ReservationType | '' | null | undefined,
+  gender: UserGender | null | undefined,
+  male: number,
+  female: number,
+) {
+  const { maleMin, femaleMin } = leaderCountMins(type, gender)
+  if (male >= maleMin && female >= femaleMin) return null
+  return {
+    roleKey: type === 'CARAVAN' ? 'reservations.caravanManager' : 'reservations.memberLeaderGroup',
+    peopleKey: male < maleMin ? 'reservations.male' : 'reservations.female',
+  }
 }
 
 export function requestedHeadcount(row: {

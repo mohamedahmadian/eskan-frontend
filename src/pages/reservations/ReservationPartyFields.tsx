@@ -17,17 +17,18 @@ import { useAuth } from '../../auth/AuthProvider'
 import { Button, FormField, fieldClassName } from '../../components/ui/Form'
 import { SearchSelect } from '../../components/ui/SearchSelect'
 import { api } from '../../lib/api'
-import { currentPersianYear, formatNumber } from '../../lib/datetime'
+import { formatNumber } from '../../lib/datetime'
 import { useGeoName } from '../../lib/geo'
 import { isAdmin, isCaravanManager, isPilgrim } from '../../lib/roles'
 import { useCaravanCreateQuota } from '../caravans/caravan-create-quota'
-import type {
-  Caravan,
-  City,
-  Country,
-  Group,
-  Paginated,
-  Province,
+import {
+  caravanStatuses,
+  type Caravan,
+  type City,
+  type Country,
+  type Group,
+  type Paginated,
+  type Province,
 } from '../../types/app'
 import {
   CaravanManagerPicker,
@@ -156,7 +157,6 @@ export function ReservationPartyFields({
   subjectUser,
   hideExistingParties,
   knownSelected,
-  year = currentPersianYear(),
   allowCreateNew = true,
 }: {
   type: PartyKind
@@ -206,14 +206,6 @@ export function ReservationPartyFields({
   })
   const createBlocked = isCaravan && Boolean(quota.data && !quota.data.allowed)
   const canCreate = !isCaravan || allowCreateNew
-  const quotaMessage =
-    createBlocked && quota.data ? (
-      <p className="rounded-[22px] border border-teal-100 bg-teal-50/70 px-4 py-3 text-sm leading-7 text-ink-700">
-        {t('caravans.maxPerNationalIdReached', {
-          max: formatNumber(quota.data.max, locale),
-        })}
-      </p>
-    ) : null
 
   const mine = useQuery({
     queryKey: [
@@ -221,6 +213,7 @@ export function ReservationPartyFields({
       'mine',
       'lookup',
       lookupAsSubject ? subjectId : 'self',
+      ...(isCaravan ? [caravanStatuses.ACTIVE] : []),
     ],
     enabled: !hideExistingParties,
     queryFn: async () => {
@@ -228,6 +221,7 @@ export function ReservationPartyFields({
       const { data } = await api.get<Paginated<PartyItem>>(path, {
         params: {
           pageSize: 100,
+          ...(isCaravan ? { status: caravanStatuses.ACTIVE } : {}),
           ...(lookupAsSubject ? { userId: subjectId } : {}),
         },
       })
@@ -366,9 +360,7 @@ export function ReservationPartyFields({
             {t('reservations.caravanCreateUnavailable')}
           </p>
         ) : null
-      ) : createBlocked && !pickManager ? (
-        quotaMessage
-      ) : (
+      ) : createBlocked && !pickManager ? null : (
         <section
           className={`rounded-[22px] border border-dashed border-teal-200 bg-gradient-to-b from-teal-50/70 to-white ${
             createOpen ? '' : 'overflow-hidden'
@@ -437,9 +429,7 @@ export function ReservationPartyFields({
                 }}
               />
             ) : null}
-            {createBlocked ? (
-              quotaMessage
-            ) : showCreateAction ? (
+            {createBlocked ? null : showCreateAction ? (
               <Button type="button" variant="soft" disabled={creating} onClick={onCreate}>
                 <Plus className="size-4" aria-hidden />
                 {t(isCaravan ? 'reservations.createCaravan' : 'reservations.createGroup')}
