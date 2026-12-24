@@ -2,29 +2,35 @@ import { ArrowLeft, ArrowRight, LogIn, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
+import sanctuary from '../../assets/reza.jpg'
 import { useAuth } from '../../auth/AuthProvider'
 import { useBrandDisplay } from '../../hooks/useHeadquartersSummary'
+import { localizeDigits } from '../../lib/datetime'
 import { AppLogo } from '../brand/AppLogo'
+import { Shamsa } from '../brand/Shamsa'
 import { AdminFooter } from '../layout/AdminFooter'
 import { LocaleSwitcher } from '../layout/LocaleSwitcher'
+import './auth-guest.css'
 
 export function AuthGuestLayout({
   children,
   wide = false,
   full = false,
+  pilgrimage = false,
   showAuthLinks = false,
 }: {
   children: ReactNode
   wide?: boolean
   full?: boolean
+  pilgrimage?: boolean
   showAuthLinks?: boolean
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const { title: brandTitle, name: brandName, logoSrc, branding } = useBrandDisplay()
 
   return (
-    <div className="flex min-h-svh flex-col bg-cream-50">
+    <div className={`flex min-h-svh flex-col bg-cream-50 ${pilgrimage ? 'auth-portal' : ''}`}>
       <header className="z-20 shrink-0 border-b border-line/70 bg-white/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-3 sm:px-8">
           <Link to="/" className="flex min-w-0 items-center gap-3">
@@ -37,22 +43,34 @@ export function AuthGuestLayout({
               }
             />
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-ink-900 sm:text-base">{brandTitle}</p>
+              <p className="truncate text-sm font-semibold text-ink-900 sm:text-base">{localizeDigits(brandTitle, i18n.language)}</p>
               {brandName && brandName !== brandTitle ? (
                 <p className="truncate text-[11px] text-ink-400 sm:text-xs">{brandName}</p>
               ) : null}
             </div>
           </Link>
-          <div className="ms-auto flex items-center gap-2">
-            <LocaleSwitcher />
+          <div className="ms-auto flex shrink-0 items-center gap-2">
+            <LocaleSwitcher compact={pilgrimage} />
           </div>
         </div>
       </header>
       <main
         className={`flex flex-1 items-start justify-center px-4 py-8 ${full ? '' : 'sm:items-center'}`}
       >
-        <div className={`mx-auto w-full ${full ? 'max-w-5xl' : wide ? 'max-w-xl' : 'max-w-md'}`}>
+        <div className={pilgrimage
+          ? `auth-frame ${wide ? 'auth-frame-wide' : ''}`
+          : `mx-auto w-full ${full ? 'max-w-5xl' : wide ? 'max-w-xl' : 'max-w-md'}`
+        }>
           {children}
+          {pilgrimage && (
+            <aside className="auth-sanctuary">
+              <img src={sanctuary} alt="" width="450" height="643" />
+              <div className="auth-salutation">
+                <span><Shamsa className="size-6" /></span>
+                <bdi lang="ar">{t('landing.heroBlessing')}</bdi>
+              </div>
+            </aside>
+          )}
         </div>
       </main>
       {showAuthLinks ? (

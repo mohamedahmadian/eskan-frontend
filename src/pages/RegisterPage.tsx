@@ -1,4 +1,4 @@
-import { Globe, IdCard, Lock, Mail, Phone, User, UserPlus, UserRound } from 'lucide-react'
+import { Globe, IdCard, Lock, LogIn, Mail, Phone, User, UserPlus, UserRound } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -369,7 +369,7 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthGuestLayout wide>
+    <AuthGuestLayout pilgrimage wide>
       <FormCard
         icon={UserPlus}
         title={t('auth.register')}
@@ -398,30 +398,23 @@ export function RegisterPage() {
                   required
                 />
               </FormField>
-              <FormField icon={Phone} label={t('users.phone')} htmlFor="phone" error={phoneError}>
-                <UniqueFieldWrap
-                  status={phoneStatus}
-                  availableLabel={t('users.identityAvailable')}
-                  checkingLabel={t('users.identityChecking')}
-                >
-                  <input
-                    id="phone"
-                    className={`${inputClassName(Boolean(phoneError))} digit-field`}
-                    value={phone}
-                    onChange={(e) => onPhoneChange(e.target.value)}
-                    onBlur={() => {
-                      if (isPhoneReady(phoneDigits, isIranian)) {
-                        scheduleCheck('phone', phoneDigits, true)
-                      }
-                    }}
-                    inputMode="tel"
-                    autoComplete="tel"
-                    required={phoneRequired}
-                    minLength={phoneRequired ? 11 : undefined}
-                    maxLength={phoneRequired ? 11 : 15}
-                    aria-invalid={Boolean(phoneError)}
-                  />
-                </UniqueFieldWrap>
+              <FormField icon={Globe} label={t('geo.country')} htmlFor="countryId">
+                <SearchSelect
+                  id="countryId"
+                  value={countryId}
+                  onChange={(value) => {
+                    countryPickedByUserRef.current = true
+                    setCountryId(value)
+                  }}
+                  placeholder={t('geo.selectCountry')}
+                  options={[
+                    ...(countries.data ?? []).map((country) => ({
+                      value: country.id,
+                      label: geoName(country),
+                    })),
+                    { value: REGISTER_OTHER_COUNTRY, label: t('geo.otherCountry') },
+                  ]}
+                />
               </FormField>
               <FormField icon={UserRound} label={t('users.gender')} htmlFor="gender">
                 <ToggleField
@@ -432,6 +425,89 @@ export function RegisterPage() {
                   offLabel={t('userGenders.FEMALE')}
                 />
               </FormField>
+            </div>
+            <FormField icon={Phone} label={t('users.phone')} htmlFor="phone" error={phoneError}>
+              <UniqueFieldWrap
+                status={phoneStatus}
+                availableLabel={t('users.identityAvailable')}
+                checkingLabel={t('users.identityChecking')}
+              >
+                <input
+                  id="phone"
+                  className={`${inputClassName(Boolean(phoneError))} digit-field`}
+                  value={phone}
+                  onChange={(e) => onPhoneChange(e.target.value)}
+                  onBlur={() => {
+                    if (isPhoneReady(phoneDigits, isIranian)) {
+                      scheduleCheck('phone', phoneDigits, true)
+                    }
+                  }}
+                  inputMode="tel"
+                  autoComplete="tel"
+                  required={phoneRequired}
+                  minLength={phoneRequired ? 11 : undefined}
+                  maxLength={phoneRequired ? 11 : 15}
+                  aria-invalid={Boolean(phoneError)}
+                />
+              </UniqueFieldWrap>
+            </FormField>
+            {!isIranian ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField
+                  icon={IdCard}
+                  label={t('users.passportNumber')}
+                  htmlFor="passportNumber"
+                  error={passportError}
+                >
+                  <UniqueFieldWrap
+                    status={passportStatus}
+                    availableLabel={t('users.identityAvailable')}
+                    checkingLabel={t('users.identityChecking')}
+                  >
+                    <input
+                      id="passportNumber"
+                      className={`${inputClassName(Boolean(passportError))} latin-field`}
+                      value={passportNumber}
+                      onChange={(e) => onPassportChange(e.target.value)}
+                      onBlur={() => {
+                        if (passportValue.length >= 5) {
+                          scheduleCheck('passport', passportValue, true)
+                        }
+                      }}
+                      autoComplete="off"
+                      minLength={5}
+                      maxLength={20}
+                      aria-invalid={Boolean(passportError)}
+                    />
+                  </UniqueFieldWrap>
+                </FormField>
+                <FormField icon={Mail} label={t('users.email')} htmlFor="email" error={emailError}>
+                  <UniqueFieldWrap
+                    status={emailStatus}
+                    availableLabel={t('users.identityAvailable')}
+                    checkingLabel={t('users.identityChecking')}
+                  >
+                    <input
+                      id="email"
+                      type="email"
+                      className={`${inputClassName(Boolean(emailError))} latin-field`}
+                      value={email}
+                      onChange={(e) => onEmailChange(e.target.value)}
+                      onBlur={() => {
+                        if (isLikelyEmail(emailValue)) {
+                          scheduleCheck('email', emailValue, true)
+                        } else if (emailValue) {
+                          setEmailError(t('users.emailInvalid'))
+                        }
+                      }}
+                      autoComplete="email"
+                      aria-invalid={Boolean(emailError)}
+                    />
+                  </UniqueFieldWrap>
+                </FormField>
+              </div>
+            ) : null}
+            <div className="grid gap-4 border-t border-teal-100 pt-4 sm:grid-cols-2">
               <FormField icon={User} label={t('users.username')} htmlFor="username">
                 <input
                   id="username"
@@ -467,94 +543,20 @@ export function RegisterPage() {
                     if (length > 0 && length < 8) notifyShortPassword(false, length)
                   }}
                   autoComplete="new-password"
+                  aria-describedby="password-hint"
                   aria-invalid={password.length > 0 && password.length < 8}
                 />
+                <span id="password-hint" className="text-xs leading-5 text-ink-700">{t('users.passwordMin')}</span>
               </FormField>
-              {!isIranian ? (
-                <FormField
-                  icon={IdCard}
-                  label={t('users.passportNumber')}
-                  htmlFor="passportNumber"
-                  error={passportError}
-                >
-                  <UniqueFieldWrap
-                    status={passportStatus}
-                    availableLabel={t('users.identityAvailable')}
-                    checkingLabel={t('users.identityChecking')}
-                  >
-                    <input
-                      id="passportNumber"
-                      className={`${inputClassName(Boolean(passportError))} latin-field`}
-                      value={passportNumber}
-                      onChange={(e) => onPassportChange(e.target.value)}
-                      onBlur={() => {
-                        if (passportValue.length >= 5) {
-                          scheduleCheck('passport', passportValue, true)
-                        }
-                      }}
-                      autoComplete="off"
-                      minLength={5}
-                      maxLength={20}
-                      aria-invalid={Boolean(passportError)}
-                    />
-                  </UniqueFieldWrap>
-                </FormField>
-              ) : null}
-              {!isIranian ? (
-                <FormField icon={Mail} label={t('users.email')} htmlFor="email" error={emailError}>
-                  <UniqueFieldWrap
-                    status={emailStatus}
-                    availableLabel={t('users.identityAvailable')}
-                    checkingLabel={t('users.identityChecking')}
-                  >
-                    <input
-                      id="email"
-                      type="email"
-                      className={`${inputClassName(Boolean(emailError))} latin-field`}
-                      value={email}
-                      onChange={(e) => onEmailChange(e.target.value)}
-                      onBlur={() => {
-                        if (isLikelyEmail(emailValue)) {
-                          scheduleCheck('email', emailValue, true)
-                        } else if (emailValue) {
-                          setEmailError(t('users.emailInvalid'))
-                        }
-                      }}
-                      autoComplete="email"
-                      aria-invalid={Boolean(emailError)}
-                    />
-                  </UniqueFieldWrap>
-                </FormField>
-              ) : null}
             </div>
-            <FormField icon={Globe} label={t('geo.country')} htmlFor="countryId">
-              <SearchSelect
-                id="countryId"
-                value={countryId}
-                onChange={(value) => {
-                  countryPickedByUserRef.current = true
-                  setCountryId(value)
-                }}
-                placeholder={t('geo.selectCountry')}
-                options={[
-                  ...(countries.data ?? []).map((country) => ({
-                    value: country.id,
-                    label: geoName(country),
-                  })),
-                  { value: REGISTER_OTHER_COUNTRY, label: t('geo.otherCountry') },
-                ]}
-              />
-            </FormField>
-            <Button type="submit" className="w-full" disabled={submitting}>
-              <UserPlus className="size-4" />
+            <Button type="submit" className="auth-submit w-full" disabled={submitting}>
+              <UserPlus className="size-5" aria-hidden />
               {t(honoraryRegister ? 'auth.registerHonorary' : 'auth.register')}
             </Button>
-            <p className="text-center text-sm text-ink-500">
+            <p className="auth-switch">
               {t('auth.hasAccount')}{' '}
-              <Link
-                to={withNext('/login', next)}
-                className="font-medium text-teal-700 hover:text-teal-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 rounded-lg"
-              >
+              <Link to={withNext('/login', next)}>
+                <LogIn className="size-4 rtl:rotate-180" aria-hidden />
                 {t('auth.login')}
               </Link>
             </p>

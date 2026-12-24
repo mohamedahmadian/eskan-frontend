@@ -182,10 +182,14 @@ function LocaleMenu({ tone }: { tone: 'light' | 'onDark' }) {
 export function LocaleSwitcher({
   tone = 'light',
   className,
+  compact = false,
 }: {
   tone?: 'light' | 'onDark'
   className?: string
+  compact?: boolean
 }) {
+  if (compact) return <div className={className}><LocaleMenu tone={tone} /></div>
+
   return (
     <div className={className}>
       <div className="lg:hidden">

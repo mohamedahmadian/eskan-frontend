@@ -4,7 +4,6 @@ import {
   Coins,
   CreditCard,
   Hash,
-  HeartHandshake,
   Landmark,
   LogIn,
   UserPlus,
@@ -122,7 +121,7 @@ export function PublicCampaignPage() {
                   tone="ink"
                 />
                 <FormFactTile
-                  icon={HeartHandshake}
+                  icon={Coins}
                   label={t('participations.purchasedShares')}
                   value={n(item.purchasedShares)}
                   tone="teal"

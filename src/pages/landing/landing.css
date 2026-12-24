@@ -1,0 +1,426 @@
+.landing-root {
+  --girih: url("../../assets/girih.svg");
+  --marine: #153e49;
+  --paper-shadow: 0 16px 36px -18px #25545a25, 0 2px 6px #25545a05;
+  background: linear-gradient(#fffcf5, #f8f7f2 52rem);
+}
+
+.landing-root > main {
+  position: relative;
+  overflow-x: clip;
+}
+
+.landing-root > main::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: min(100%, 42rem);
+  background: var(--girih);
+  opacity: .12;
+  mask-image: radial-gradient(ellipse at 50% 0%, transparent 34%, #000 72%, transparent 100%);
+  pointer-events: none;
+}
+
+.landing-root > footer {
+  background: linear-gradient(#f0fbf8ed, #fffffffa), var(--girih);
+  border-color: #dcece7;
+  padding-block: .65rem;
+}
+
+.landing-nav-link {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.8rem;
+  padding: .65rem clamp(.5rem, 1vw, 1rem);
+  border-radius: 1rem;
+  color: #42606a;
+  font-size: .875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color .2s, background-color .2s;
+}
+
+.landing-nav-link:hover,
+.landing-nav-link[aria-current] {
+  color: #076d70;
+  background-color: #e4f8f4;
+}
+
+.landing-nav-link[aria-current] {
+  font-weight: 700;
+  box-shadow: inset 0 -2px #76dcd1;
+}
+
+.landing-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  min-height: 3.5rem;
+  padding: .85rem 1.4rem;
+  border-radius: .9rem;
+  background: linear-gradient(155deg, #60ddce, #35c6bd);
+  color: #083f48;
+  font-weight: 700;
+  box-shadow: 0 8px 18px -8px #166d7160;
+  transition: transform .25s, box-shadow .25s;
+}
+
+.landing-cta:hover {
+  box-shadow: 0 12px 23px -9px #166d7180;
+}
+
+.landing-login {
+  font-size: .875rem;
+  min-height: 2.55rem;
+  gap: .45rem;
+  padding: .5rem 1.2rem;
+  border-radius: .95rem;
+}
+
+.landing-hero {
+  position: relative;
+}
+
+.landing-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: -16%;
+  inset-inline-end: -15%;
+  width: 80%;
+  background: radial-gradient(ellipse, #b9f0e6 0%, #dcf7ee99 42%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-blessing,
+.landing-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: .9rem;
+  font-weight: 700;
+}
+
+.hero-blessing {
+  color: #147474;
+  font-size: clamp(.95rem, 1.5vw, 1.15rem);
+  line-height: 2;
+}
+
+.landing-heading::before {
+  content: "";
+  flex: none;
+  width: 1rem;
+  aspect-ratio: 1;
+  border: 2px solid #fff;
+  border-radius: 22%;
+  background: #36c8bc;
+  outline: 1px solid #35bcb2;
+  transform: rotate(45deg);
+  margin-inline-start: .22rem;
+}
+
+.hero-copy h1 {
+  margin-block: 1rem;
+  font-size: clamp(2.55rem, 5.1vw, 4.25rem);
+  color: var(--marine);
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.shrine-scene {
+  width: min(100%, 34rem);
+  margin-inline: auto;
+  perspective: 950px;
+}
+
+.shrine-model {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 600 / 510;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.shrine-model > *,
+.shrine-model img,
+.pilgrim-banner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.shrine-model > svg {
+  filter: drop-shadow(0 18px 12px #2a7e8426);
+}
+
+.shrine-flock {
+  transform: translateZ(54px);
+  filter: drop-shadow(0 8px 6px #17627038);
+}
+
+.shrine-pilgrims {
+  transform: translateZ(36px);
+  filter: drop-shadow(0 7px 6px #17354922);
+}
+
+.pilgrim-flag {
+  transform-origin: 164px 294px;
+  font-family: "Traditional Arabic", "Noto Naskh Arabic", "Vazirmatn", serif;
+  unicode-bidi: plaintext;
+}
+
+.landing-heading {
+  color: var(--marine);
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+}
+
+.landing-panel,
+.service-card,
+.landing-root .landing-banner {
+  border-radius: 1.8rem;
+  border: 1px solid #e4efea;
+  background-color: white;
+  box-shadow: var(--paper-shadow);
+}
+
+.landing-panel,
+.service-card {
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.landing-panel:target { outline: 2px solid #5ed4ce; }
+
+.service-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background-image: linear-gradient(#fffdf8, white 60%);
+  transition: transform .35s, box-shadow .35s, border-color .35s;
+}
+
+.service-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block-start: -5rem;
+  inset-inline-end: -5rem;
+  width: 16rem;
+  aspect-ratio: 1;
+  background: var(--girih) center / 5.5rem;
+  opacity: .18;
+  mask-image: radial-gradient(closest-side, black, transparent);
+  transition: transform 1.2s ease;
+}
+
+.service-art {
+  width: 4.75rem;
+  margin-block: -.25rem 1.15rem;
+  color: #125d62;
+  transition: transform .65s ease;
+}
+
+.landing-services .service-art {
+  width: 5.5rem;
+  stroke-width: 2.9;
+  filter: drop-shadow(0 5px 4px #205c6124);
+  transform-origin: 50% 4%;
+}
+
+.landing-services .service-art > g:first-child { stroke-width: 1.7; }
+
+.service-card:is(:hover, :focus-visible) {
+  box-shadow: 0 22px 40px -18px #248b8f42;
+  border-color: #96e0d9;
+}
+
+.landing-news-cover,
+.unit-manager,
+.landing-root .landing-banner > header {
+  background: linear-gradient(130deg, #e1f8f1ee, #fafffdee 50%, #c2f2edda), var(--girih);
+}
+
+.landing-news {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem 2rem;
+  background-image: radial-gradient(ellipse at 50% 20%, #fdf3dc, transparent 43%);
+}
+
+.landing-news .shrine-scene { max-width: 30rem; }
+
+.landing-news-link {
+  display: flex;
+  align-items: center;
+  gap: clamp(.6rem, 1.4vw, 1rem);
+  padding-block: 1rem;
+  border-radius: .75rem;
+}
+
+.landing-news-cover {
+  width: clamp(4.5rem, 9vw, 7rem);
+  aspect-ratio: 1;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+@media (min-width: 56rem) {
+  .landing-news {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    background-image: radial-gradient(ellipse at 50% 50%, #f7fbf9, white 76%);
+  }
+  .landing-news .shrine-scene {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: center;
+    background: radial-gradient(ellipse, #ffe3a6, #fff4de77 49%, transparent 70%);
+  }
+  .landing-news > header { align-self: end; }
+  .landing-news > ul { align-self: start; }
+  .landing-news-cover { aspect-ratio: 1.14; }
+}
+
+.landing-root .landing-banner > header {
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.landing-root .landing-banner h1 {
+  color: var(--marine);
+  font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+  line-height: 1.6;
+  text-wrap: balance;
+}
+
+.landing-root .landing-emblem {
+  position: relative;
+  background: #fffdf5;
+  border: 1px solid #d7b477;
+  box-shadow: 0 8px 24px #22686918;
+  color: #125d62;
+}
+
+.contact-channel {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: .85rem;
+  padding: .95rem;
+  border-radius: 1.1rem;
+  border: 1px solid #dcece7;
+  background-color: #fcfefc;
+  transition: transform .25s, background-color .25s;
+}
+
+a.contact-channel:hover { background-color: #e7fbf6; }
+
+@media (min-width: 48rem) {
+  .landing-root .landing-banner-content {
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 4rem;
+  }
+  .landing-root .landing-emblem {
+    width: 4.5rem;
+    height: 4.5rem;
+    margin-inline-end: 2rem;
+    border-radius: 1.4rem;
+  }
+  .landing-root .landing-emblem::before,
+  .landing-root .landing-emblem::after {
+    content: "";
+    position: absolute;
+    inset: -28%;
+    border: 1px solid #44beb5a6;
+    border-radius: .9rem;
+    outline: 1px solid #58bfb966;
+    outline-offset: 5px;
+    pointer-events: none;
+  }
+  .landing-root .landing-emblem::after {
+    transform: rotate(45deg);
+    border-color: #d6af67;
+  }
+  .landing-root .landing-emblem svg { width: 2.2rem; height: 2.2rem; }
+}
+
+@media (max-width: 47.99rem) {
+  .landing-root .landing-banner-content { flex-direction: column; gap: 1.5rem; }
+  .landing-hero::before { inset-block: 30% -8%; inset-inline: -10%; width: 120%; }
+  .shrine-scene { width: min(95%, 23rem); }
+  .hero-copy h1 { font-size: clamp(2.2rem, 9vw, 3rem); margin-block: .6rem; }
+  .hero-copy .landing-cta { font-size: .9rem; padding-inline: 1rem; }
+  .landing-login { padding-inline: .7rem; }
+  .service-card {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    column-gap: .75rem;
+    padding-inline-start: 1rem;
+  }
+  .service-art { grid-row: 1 / 4; width: 100%; margin: 0; }
+  .landing-services .service-art { width: 100%; }
+  .landing-services .service-card { grid-template-columns: min(24%, 5rem) minmax(0, 1fr); }
+  .service-card h2 { font-size: 1.1rem; }
+  .service-card span { margin-top: .65rem; }
+}
+
+@media (max-width: 23rem) {
+  .landing-login { padding-inline: .6rem; }
+  .landing-login svg { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy, .landing-mobile-menu, .landing-root .landing-banner {
+    animation: landing-arrive .55s ease-out both;
+  }
+  .shrine-model {
+    transform: rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
+    transition: transform .55s ease-out;
+  }
+  .pilgrim-flag { animation: pilgrim-breeze 5s ease-in-out infinite alternate; }
+  .landing-services .service-art { animation: service-swing 4s ease-in-out infinite alternate; }
+  .landing-services .service-card:nth-child(2) .service-art { animation-delay: -2.6s; }
+  .landing-services .service-card:nth-child(3) .service-art { animation-delay: -5.2s; }
+  .landing-root .landing-emblem::after { animation: landing-ornament 12s ease-in-out infinite alternate; }
+  .landing-cta:hover, a.contact-channel:hover { transform: translateY(-2px); }
+  .landing-cta:active { transform: translateY(2px); }
+  .service-card:is(:hover, :focus-visible) {
+    transform: translateY(-3px);
+  }
+  .service-card:is(:hover, :focus-visible) .service-art {
+    transform: scale(1.05);
+  }
+  .service-card:is(:hover, :focus-visible)::before { transform: rotate(15deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-root *, .landing-root *::before, .landing-root *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
+
+@keyframes landing-arrive {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes landing-ornament {
+  from { transform: rotate(40deg); }
+  to { transform: rotate(50deg); }
+}
+
+@keyframes pilgrim-breeze {
+  to { transform: skewY(4deg) scaleX(.96); }
+}
+
+@keyframes service-swing {
+  from { rotate: -8deg; }
+  to { rotate: 8deg; }
+}

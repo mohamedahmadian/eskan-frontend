@@ -10,10 +10,12 @@ import {
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/AuthProvider";
+import { Shamsa } from "../../components/brand/Shamsa";
 import { listShellClassName } from "../../components/ui/Form";
 import { withNext } from "../../lib/auth-redirect";
 import { LandingPageHeader } from "./LandingPageHeader";
 import { LandingShell } from "./LandingShell";
+import { ServiceCard } from "./ServiceCard";
 
 const HONORARY_APPLY_PATH = "/honorary-apply";
 
@@ -48,6 +50,7 @@ export function PublicParticipationsPage({
   const sections: {
     to: string;
     icon: LucideIcon;
+    art: "service" | "campaign" | "gift";
     titleKey: string;
     hintKey: string;
     actionKey: string;
@@ -56,6 +59,7 @@ export function PublicParticipationsPage({
     {
       to: serviceTo,
       icon: HandHeart,
+      art: "service",
       titleKey: "landing.participations.serviceTitle",
       hintKey: "landing.participations.serviceHint",
       actionKey: "landing.participations.serviceAction",
@@ -64,6 +68,7 @@ export function PublicParticipationsPage({
     {
       to: "/participations/campaigns",
       icon: Coins,
+      art: "campaign",
       titleKey: "landing.participations.cashTitle",
       hintKey: "landing.participations.cashHint",
       actionKey: "landing.participations.cashAction",
@@ -72,6 +77,7 @@ export function PublicParticipationsPage({
     {
       to: "/participations/in-kind",
       icon: Gift,
+      art: "gift",
       titleKey: "landing.participations.inKindTitle",
       hintKey: "landing.participations.inKindHint",
       actionKey: "landing.participations.inKindAction",
@@ -84,7 +90,7 @@ export function PublicParticipationsPage({
       className={
         embedded
           ? `${listShellClassName} space-y-6 pt-4 sm:pt-6`
-          : "mx-auto w-full max-w-6xl px-4 py-10 sm:px-8"
+          : "mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:px-8 sm:pt-8"
       }
     >
       {embedded ? null : (
@@ -98,14 +104,26 @@ export function PublicParticipationsPage({
       )}
       <div className={embedded ? undefined : "mt-6 mb-8"}>
         <LandingPageHeader
-          icon={HeartHandshake}
+          icon={embedded ? HeartHandshake : Shamsa}
           eyebrow={t("landing.participations.title")}
           title={t("landing.participations.hubTitle")}
           subtitle={t("landing.participations.hubHint")}
         />
       </div>
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className={`grid gap-5 ${embedded ? "lg:grid-cols-3" : "md:grid-cols-3"}`}>
         {sections.map((item) => {
+          if (!embedded) {
+            return (
+              <ServiceCard
+                key={item.titleKey}
+                to={item.to}
+                art={item.art}
+                title={t(item.titleKey)}
+                hint={t(item.hintKey)}
+                action={t(item.actionKey)}
+              />
+            );
+          }
           const Icon = item.icon;
           const tone = cardTones[item.tone];
           return (

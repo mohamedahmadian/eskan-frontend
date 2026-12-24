@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 510">
+  <defs>
+    <linearGradient id="cloud" x1=".4" x2=".55" y2="1">
+      <stop stop-color="white"/><stop offset=".45" stop-color="#fffef9"/><stop offset="1" stop-color="#bce9e7"/>
+    </linearGradient>
+    <linearGradient id="wing" x2=".35" y2="1">
+      <stop stop-color="#fff"/><stop offset=".52" stop-color="#fffcf2"/><stop offset="1" stop-color="#97cfce"/>
+    </linearGradient>
+    <path id="mist" d="M0 70C1 50 18 41 41 45 48 17 77 11 96 21 119-13 173-3 181 36 204 27 219 40 225 55Q256 55 263 82L18 83Q-1 82 0 70Z" fill="url(#cloud)"/>
+    <path id="star" d="M0-14Q1-1 11 0 1 1 0 14-1 1-11 0-1-1 0-14"/>
+    <g id="dove" fill="url(#wing)">
+      <path d="M56 59Q58 21 99 9L89 26 97 24Q89 45 70 56Z"/>
+      <path d="M3 64Q24 68 40 56C63 45 71 61 85 47Q96 37 101 51L92 54Q66 90 36 72L9 84 15 72Z"/>
+      <path d="M43 66C17 57 14 24 12 3L31 24 29 11Q60 29 67 60L63 70Z"/>
+      <path d="M100 49L109 53 98 54Z" fill="#e3a348"/>
+      <circle cx="95" cy="48" r="1.5" fill="#195469"/>
+    </g>
+  </defs>
+  <use href="#mist" transform="translate(12 353) scale(.89)"/>
+  <use href="#mist" transform="translate(568 335) scale(-.8 .8)"/>
+  <use href="#mist" transform="translate(60 410) scale(.83)"/>
+  <use href="#mist" transform="translate(581 396) scale(-1.12 1.08)"/>
+  <use href="#mist" transform="translate(390 441) scale(-.74 .65)"/>
+  <g fill="#deae52">
+    <use href="#star" x="104" y="125"/>
+    <use href="#star" x="513" y="151"/>
+    <use href="#star" x="546" y="300"/>
+    <circle cx="119" cy="108" r="3"/><circle cx="54" cy="312" r="4"/>
+    <circle cx="474" cy="84" r="4"/><circle cx="524" cy="168" r="2"/>
+  </g>
+  <g class="dove">
+    <use href="#dove" transform="translate(12 212) rotate(-10) scale(1.1)"/>
+  </g>
+  <g class="dove far">
+    <use href="#dove" transform="translate(546 230) scale(-.72 .72)"/>
+  </g>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .dove { animation: drift 5s ease-in-out infinite alternate; }
+      .far { animation-duration: 6s; animation-delay: -4s; }
+    }
+    @keyframes drift {
+      from { transform: translate(-5px, 7px); }
+      to { transform: translate(7px, -13px); }
+    }
+  </style>
+</svg>

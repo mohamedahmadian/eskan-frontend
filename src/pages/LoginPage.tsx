@@ -1,4 +1,4 @@
-import { KeyRound, Lock, User } from 'lucide-react'
+import { KeyRound, Lock, LogIn, User, UserPlus } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
@@ -42,10 +42,11 @@ export function LoginPage() {
   }
 
   return (
-    <AuthGuestLayout>
+    <AuthGuestLayout pilgrimage>
       <FormCard
         icon={KeyRound}
         title={t('auth.loginTitle')}
+        subtitle={t('auth.loginSubtitle')}
         action={<AuthBackButton to="/" />}
       >
         <AppForm className={formCardBodyClassName} onSubmit={onSubmit} autoFocusFirst>
@@ -71,22 +72,21 @@ export function LoginPage() {
               required
             />
           </FormField>
-          <Button type="submit" className="w-full" disabled={submitting}>
-            <KeyRound className="size-4" />
-            {t('auth.enterSystem')}
-          </Button>
           <Link
             to="/forgot-password"
-            className="block text-center text-sm leading-7 text-teal-700 transition hover:text-teal-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 rounded-xl"
+            className="flex w-fit items-center gap-2 text-sm leading-7 text-teal-800 hover:underline"
           >
+            <KeyRound className="size-4" aria-hidden />
             {t('auth.forgotPasswordHint')}
           </Link>
-          <p className="text-center text-sm text-ink-500">
+          <Button type="submit" className="auth-submit w-full" disabled={submitting}>
+            <LogIn className="size-5 rtl:rotate-180" aria-hidden />
+            {t('auth.enterSystem')}
+          </Button>
+          <p className="auth-switch">
             {t('auth.noAccount')}{' '}
-            <Link
-              to={withNext('/register', next)}
-              className="font-medium text-teal-700 hover:text-teal-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 rounded-lg"
-            >
+            <Link to={withNext('/register', next)}>
+              <UserPlus className="size-4" aria-hidden />
               {t('auth.register')}
             </Link>
           </p>

@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 510" fill="none">
+  <defs>
+    <linearGradient id="gold">
+      <stop stop-color="#b76c20"/><stop offset=".15" stop-color="#ffce61"/><stop offset=".31" stop-color="#fff3ac"/>
+      <stop offset=".47" stop-color="#ffd565"/><stop offset=".73" stop-color="#e99927"/><stop offset=".93" stop-color="#b9651b"/><stop offset="1" stop-color="#ffbf46"/>
+    </linearGradient>
+    <radialGradient id="dome" cx=".32" cy=".32" r=".72">
+      <stop stop-color="#ffffdb"/><stop offset=".19" stop-color="#ffe996"/><stop offset=".46" stop-color="#ffc446"/>
+      <stop offset=".72" stop-color="#ed9321"/><stop offset=".91" stop-color="#c46818"/><stop offset="1" stop-color="#ffb543"/>
+    </radialGradient>
+    <linearGradient id="teal">
+      <stop stop-color="#17647a"/><stop offset=".3" stop-color="#41c8c3"/><stop offset=".55" stop-color="#129e9c"/><stop offset=".9" stop-color="#114f67"/><stop offset="1" stop-color="#167489"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fffdf3"/><stop offset="1" stop-color="#fff4ba" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="tiles" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M12 0 15 5 21 3 19 9 24 12 19 15 21 21 15 19 12 24 9 19 3 21 5 15 0 12 5 9 3 3 9 5Z" stroke="#baeee2" stroke-width=".9"/>
+      <path d="m12 6 5 6-5 6-5-6Z" fill="#ffdd87"/><circle cx="12" cy="12" r="2.6" fill="#258ca0"/>
+    </pattern>
+    <pattern id="bricks" width="20" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 0H20M0 6H20M4 0v6m10 0v6" stroke="#904513" stroke-opacity=".28" stroke-width=".65"/>
+      <path d="M0 1H20M0 7H20" stroke="#fffbc2" stroke-opacity=".54" stroke-width=".6"/>
+    </pattern>
+    <path id="arch" d="M300 35C238 88 96 94 96 261v130Q96 455 160 455H440Q504 455 504 391V261C504 94 362 88 300 35Z"/>
+    <clipPath id="inside"><use href="#arch"/></clipPath>
+    <path id="cupola" d="M191 345C172 252 256 222 316 182C376 222 460 252 441 345Q316 357 191 345Z"/>
+    <g id="spire">
+      <path d="M0 0V41" stroke="#a46628" stroke-width="2"/>
+      <g fill="url(#gold)">
+        <circle cy="7" r="3"/><ellipse cy="16" rx="5" ry="4"/><ellipse cy="27" rx="7" ry="5"/>
+        <path d="M0 30 12 42H-12Z"/>
+      </g>
+    </g>
+    <g id="tower">
+      <use href="#spire" transform="translate(0 0) scale(.55)"/>
+      <path d="M-14 83C-12 44-15 37 0 21 15 37 12 44 14 83" fill="url(#gold)"/>
+      <path d="M-14 83C-12 44-15 37 0 21 15 37 12 44 14 83" fill="url(#bricks)"/>
+      <path d="M-20 160H20L26 355H-26Z" fill="url(#gold)"/>
+      <path d="M-20 160H20L26 355H-26Z" fill="url(#bricks)"/>
+      <path d="M-21 192H21V213H-21Z" fill="url(#teal)"/>
+      <path d="M-21 192H21V213H-21Z" fill="url(#tiles)"/>
+      <path d="M-29 129H29V143Q19 159 19 174H-19Q-19 159-29 143Z" fill="url(#gold)"/>
+      <path d="M-26 139 0 171 26 139M-12 139 0 165 12 139" stroke="#9a561c" opacity=".5"/>
+      <rect x="-25" y="86" width="50" height="45" rx="6" fill="#884116"/>
+      <path d="M-23 130V94l5-5 5 5v36m2 0V94l11-7 11 7v36m2 0V94l5-5 5 5v36" stroke="url(#gold)" stroke-width="5" fill="#ffefb0"/>
+      <path d="M-29 83H29M-29 129H29M-27 137H27M-19 175H19" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>
+      <path d="M-29 79H29M-28 125H28M-19 171H19" stroke="#fff3c4" stroke-width="2"/>
+      <path d="M-28 81H28M-24 182H24" stroke="#9c6019" stroke-width="3" stroke-dasharray="2 3"/>
+    </g>
+    <g id="arcade">
+      <path d="M0 85V36C0 18 17 7 29 0 41 7 58 18 58 36V85" fill="#ffe5a2"/>
+      <path d="M5 85V36C5 20 21 12 29 6 37 12 53 20 53 36V85" fill="#145675"/>
+      <path d="M11 85V39Q11 24 29 15 47 24 47 39V85" fill="url(#teal)"/>
+      <path d="M14 85V40Q14 27 29 20 44 27 44 40V85" fill="url(#tiles)"/>
+    </g>
+    <g id="star">
+      <path d="M0-14Q1-1 11 0 1 1 0 14-1 1-11 0-1-1 0-14" fill="currentColor"/>
+    </g>
+  </defs>
+
+  <use href="#arch" transform="translate(-27 -22) scale(1.09)" stroke="#d5b472" stroke-width="1.1"/>
+  <use href="#arch" transform="translate(-18 -14) scale(1.06)" stroke="#66c5bf" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/>
+  <g clip-path="url(#inside)">
+    <g fill="#23525c" opacity=".72">
+      <path d="M233 136q9-7 18 0 1-11 15-15-10 7-13 20-12-7-20-5"/>
+      <path d="M395 162q8-3 15 4 6-9 16-7-9 3-15 12-6-7-16-9"/>
+      <path d="M377 147q6-1 9 2 3-5 10-4-8 3-9 8-5-4-10-6"/>
+    </g>
+    <use href="#tower" transform="translate(461 192) scale(.7)"/>
+    <use href="#tower" transform="translate(167 111) scale(.98)"/>
+    <use href="#spire" x="316" y="143"/>
+    <path d="M316 150V99" stroke="#aa6b21" stroke-width="2.5"/>
+    <circle cx="316" cy="98" r="3.5" fill="#ffdb73"/>
+    <g class="flag">
+      <path d="M315 104C291 91 282 117 246 102L257 118 243 132C274 149 291 120 315 134Z" fill="url(#teal)"/>
+      <path d="M315 104C291 91 282 117 246 102Q267 120 285 111T315 104Z" fill="#77f2d8"/>
+    </g>
+    <use href="#cupola" fill="url(#dome)"/>
+    <use href="#cupola" fill="url(#bricks)"/>
+    <path d="M191 339Q316 351 441 339V401H191Z" fill="url(#gold)"/>
+    <path d="M191 344Q316 356 441 344V373Q316 386 191 373Z" fill="url(#teal)"/>
+    <path d="M191 344Q316 356 441 344V373Q316 386 191 373Z" fill="url(#tiles)"/>
+    <path d="M189 339Q316 351 443 339M189 377Q316 390 443 377" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M190 336Q316 348 442 336M190 374Q316 387 442 374" stroke="#fff7b5" stroke-width="2"/>
+    <path d="M89 397H519V464H89Z" fill="url(#teal)"/>
+    <path d="M89 397H519V464H89Z" fill="url(#tiles)"/>
+    <rect x="89" y="391" width="430" height="9" fill="url(#gold)"/>
+    <use href="#arcade" x="103" y="405"/><use href="#arcade" x="169" y="405"/>
+    <use href="#arcade" x="235" y="405"/><use href="#arcade" x="301" y="405"/>
+    <use href="#arcade" x="367" y="405"/><use href="#arcade" x="433" y="405"/>
+    <use href="#arch" stroke="#117f87" stroke-opacity=".25" stroke-width="8"/>
+    <circle cx="272" cy="259" r="57" fill="url(#glow)" opacity=".63"/>
+    <use href="#star" x="270" y="257" color="#fff" class="glint"/>
+  </g>
+  <use href="#arch" stroke="#fff9dd" stroke-width="3"/>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .flag { transform-origin: 315px 118px; animation: flutter 6s ease-in-out infinite alternate; }
+      .glint { animation: gleam 5s ease-in-out infinite; }
+    }
+    @keyframes flutter { to { transform: skewY(-6deg) scaleX(.92); } }
+    @keyframes gleam { 0%,100% {opacity:.1} 50% {opacity:1} }
+  </style>
+</svg>

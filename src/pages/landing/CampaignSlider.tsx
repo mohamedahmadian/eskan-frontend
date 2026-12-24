@@ -1,7 +1,8 @@
-import { ArrowLeft, ArrowRight, HeartHandshake } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { Shamsa } from '../../components/brand/Shamsa'
 import { languageDir } from '../../i18n'
 import { getImageUrl } from '../../lib/api'
 import { formatGroupedNumber, formatNumber } from '../../lib/datetime'
@@ -20,10 +21,21 @@ export function CampaignSlider({ items }: { items: PublicCampaign[] }) {
 
   useEffect(() => {
     if (count < 2 || paused) return
-    const timer = window.setInterval(() => {
-      setIndex((current) => (current + 1) % count)
-    }, AUTO_MS)
-    return () => window.clearInterval(timer)
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let timer: number | undefined
+    function syncAutoplay() {
+      window.clearInterval(timer)
+      if (motion.matches) return
+      timer = window.setInterval(() => {
+        setIndex((current) => (current + 1) % count)
+      }, AUTO_MS)
+    }
+    syncAutoplay()
+    motion.addEventListener('change', syncAutoplay)
+    return () => {
+      window.clearInterval(timer)
+      motion.removeEventListener('change', syncAutoplay)
+    }
   }, [count, paused])
 
   if (!item) return null
@@ -75,7 +87,7 @@ export function CampaignSlider({ items }: { items: PublicCampaign[] }) {
           </div>
           <div className="flex flex-col gap-3 p-4 sm:p-5">
             <p className="inline-flex items-center gap-2 text-xs font-medium text-teal-700">
-              <HeartHandshake className="size-4" aria-hidden />
+              <Shamsa className="size-4" />
               {t('landing.participations.slideLabel', {
                 current: formatNumber(index + 1, locale),
                 total: formatNumber(count, locale),

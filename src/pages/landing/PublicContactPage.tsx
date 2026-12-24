@@ -1,4 +1,4 @@
-import { MapPin, Navigation, Phone } from "lucide-react";
+import { ArrowUpRight, MapPin, Navigation, Phone } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FormEmptyHint } from "../../components/ui/FormLayout";
 import { OsmMapPicker } from "../../components/ui/OsmMapPicker";
@@ -20,36 +20,35 @@ export function PublicContactPage() {
     branding?.latitude != null && branding?.longitude != null
       ? { lat: branding.latitude, lng: branding.longitude }
       : null;
-  const hasContacts =
-    phones.length > 0 ||
-    links.length > 0 ||
-    Boolean(address) ||
-    Boolean(neshanAddress) ||
-    Boolean(coords);
+  const hasLocation = Boolean(address || neshanAddress || coords);
+  const hasChannels = phones.length > 0 || links.length > 0;
 
   return (
     <LandingShell>
-      <div className="space-y-12 pb-16 pt-6 sm:space-y-16 sm:pt-8">
+      <div className="space-y-8 pb-16 pt-6 sm:pt-8">
         <section className="mx-auto w-full max-w-6xl px-4 sm:px-8">
           <LandingPageHeader
             icon={Phone}
+            eyebrow={t("landing.contact.eyebrow")}
             title={t("landing.contact.title")}
           />
         </section>
 
-        <div className="mx-auto w-full max-w-6xl space-y-12 px-4 sm:px-8">
-          {!hasContacts && branding !== undefined ? (
+        <div className={`mx-auto grid w-full max-w-6xl items-start gap-6 px-4 sm:px-8 ${
+          hasLocation && hasChannels ? "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]" : ""
+        }`}>
+          {!hasLocation && !hasChannels && branding !== undefined ? (
             <FormEmptyHint>{t("landing.contact.empty")}</FormEmptyHint>
           ) : null}
 
-          {address || neshanAddress || coords ? (
-            <section>
-              <h2 className="text-xl font-semibold text-ink-900">
+          {hasLocation ? (
+            <section className="landing-panel min-w-0">
+              <h2 className="landing-heading">
                 {t("landing.contact.addressTitle")}
               </h2>
               <div className="mt-4 space-y-3">
                 {address ? (
-                  <div className="flex items-start gap-3 rounded-2xl border border-white bg-white px-3.5 py-3 shadow-[0_8px_22px_rgba(20,40,40,0.05)]">
+                  <div className="flex items-start gap-3">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 ring-1 ring-teal-100">
                       <MapPin className="size-4" aria-hidden />
                     </span>
@@ -57,7 +56,7 @@ export function PublicContactPage() {
                   </div>
                 ) : null}
                 {neshanAddress ? (
-                  <div className="flex items-start gap-3 rounded-2xl border border-white bg-white px-3.5 py-3 shadow-[0_8px_22px_rgba(20,40,40,0.05)]">
+                  <div className="flex items-start gap-3">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 ring-1 ring-teal-100">
                       <Navigation className="size-4" aria-hidden />
                     </span>
@@ -85,18 +84,20 @@ export function PublicContactPage() {
                     onChange={() => undefined}
                     variant="always"
                     readOnly
-                    heightClass="h-64"
+                    heightClass="h-64 sm:h-80"
                   />
                 ) : null}
               </div>
             </section>
           ) : null}
 
+          {hasChannels && <div className="grid min-w-0 gap-6">
           {phones.length ? (
-            <section>
-              <h2 className="text-xl font-semibold text-ink-900">
+            <section className="landing-panel">
+              <h2 className="landing-heading">
                 {t("landing.contact.phonesTitle")}
               </h2>
+              <p className="mt-2 text-sm text-ink-700">{t("landing.contact.phonesHint")}</p>
               <div className="mt-4 grid grid-cols-1 gap-3">
                 {phones.map((item) => {
                   const latin = parseDigitString(item.phone);
@@ -112,15 +113,14 @@ export function PublicContactPage() {
                         </span>
                         <span
                           dir="ltr"
-                          className="mt-0.5 block break-all text-sm font-semibold text-ink-900"
+                          className="mt-0.5 block break-all text-lg font-bold text-[#153e49]"
                         >
                           {phoneLabel}
                         </span>
                       </span>
                     </>
                   );
-                  const className =
-                    "flex items-center gap-3 rounded-2xl border border-white bg-white px-3.5 py-3 shadow-[0_8px_22px_rgba(20,40,40,0.05)] transition hover:bg-teal-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300";
+                  const className = "contact-channel";
                   if (!latin) {
                     return (
                       <div key={item.id} className={className}>
@@ -143,8 +143,8 @@ export function PublicContactPage() {
           ) : null}
 
           {links.length ? (
-            <section>
-              <h2 className="text-xl font-semibold text-ink-900">
+            <section className="landing-panel">
+              <h2 className="landing-heading">
                 {t("landing.contact.socialsTitle")}
               </h2>
               <div className="mt-4 grid grid-cols-1 gap-3">
@@ -157,7 +157,7 @@ export function PublicContactPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       title={item.display}
-                      className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-white bg-white px-3.5 py-3 shadow-[0_8px_22px_rgba(20,40,40,0.05)] transition hover:bg-teal-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
+                      className="contact-channel"
                     >
                       <span
                         className={`flex size-9 shrink-0 items-center justify-center rounded-xl ring-1 transition ${item.className}`}
@@ -177,12 +177,14 @@ export function PublicContactPage() {
                           </span>
                         ) : null}
                       </span>
+                      <ArrowUpRight className="size-4 shrink-0 text-teal-800 rtl:-rotate-90" aria-hidden />
                     </a>
                   );
                 })}
               </div>
             </section>
           ) : null}
+          </div>}
         </div>
       </div>
     </LandingShell>

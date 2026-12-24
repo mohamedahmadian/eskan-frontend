@@ -2,11 +2,9 @@ import {
   ArrowLeft,
   Building2,
   CalendarDays,
-  HandHeart,
   Megaphone,
   Newspaper,
   ScrollText,
-  Sparkles,
   Tent,
   Users,
   type LucideIcon,
@@ -16,6 +14,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
+import { Shamsa } from "../components/brand/Shamsa";
 import { DateText } from "../components/ui/DateText";
 import { FormEmptyHint } from "../components/ui/FormLayout";
 import { languageDir } from "../i18n";
@@ -29,9 +28,10 @@ import type {
   PublicCampaign,
 } from "../types/app";
 import { announcementAudiences } from "../types/app";
-import shrineImage from "../assets/reza.jpg";
 import { CampaignSlider } from "./landing/CampaignSlider";
 import { LandingShell } from "./landing/LandingShell";
+import { ServiceCard } from "./landing/ServiceCard";
+import { ShrineScene } from "./landing/ShrineScene";
 
 const HONORARY_APPLY_PATH = "/honorary-apply";
 const PILGRIMAGE_PATH = "/my-reservations/new";
@@ -53,8 +53,8 @@ function LandingSection({
 }) {
   return (
     <section className="mx-auto w-full max-w-6xl px-4 sm:px-8">
-      <div className="mb-3 max-w-2xl">
-        <h2 className="text-xl font-semibold text-ink-900 sm:text-2xl">
+      <div className="mb-6 max-w-2xl">
+        <h2 className="landing-heading">
           {title}
         </h2>
         {hint ? (
@@ -66,50 +66,12 @@ function LandingSection({
   );
 }
 
-function VolunteerInviteCard({ to }: { to: string }) {
-  const { t } = useTranslation();
-  return (
-    <aside className="relative flex h-full flex-col overflow-hidden rounded-[28px] bg-gradient-to-b from-[#0f5c58] via-[#16948e] to-[#2ebdb6] p-5 text-white shadow-[0_18px_40px_rgba(20,80,76,0.22)]">
-      <div className="landing-hero-pattern pointer-events-none absolute inset-0 opacity-50" />
-      <div className="pointer-events-none absolute -end-8 -top-10 size-36 rounded-full bg-mint-400/25 blur-2xl" />
-      <div className="pointer-events-none absolute -start-10 bottom-8 size-28 rounded-full bg-gold-400/20 blur-2xl" />
-      <div className="relative flex flex-1 flex-col">
-        <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-white/14 text-white ring-1 ring-white/25">
-          <HandHeart className="size-7" aria-hidden />
-        </span>
-        <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-mint-200">
-          <Sparkles className="size-3.5 text-gold-400" aria-hidden />
-          {t("landing.volunteer.inviteEyebrow")}
-        </p>
-        <h2 className="mt-1.5 text-2xl font-semibold leading-8">
-          {t("landing.volunteer.inviteTitle")}
-        </h2>
-        <p className="mt-2 text-sm font-medium leading-6 text-gold-400">
-          {t("landing.volunteer.inviteLead")}
-        </p>
-        <p className="mt-2 text-sm leading-6 text-white/80">
-          {t("landing.volunteer.inviteHint")}
-        </p>
-        <p className="mt-2 text-sm leading-6 text-white/80">
-          {t("landing.volunteer.inviteBody")}
-        </p>
-        <Link
-          to={to}
-          className="mt-auto inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-mint-500 px-4 py-3 text-sm font-semibold text-white shadow-[0_10px_22px_rgba(20,40,40,0.18)] transition hover:-translate-y-0.5 hover:bg-mint-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-        >
-          <HandHeart className="size-4" aria-hidden />
-          {t("landing.volunteer.inviteAction")}
-        </Link>
-      </div>
-    </aside>
-  );
-}
-
 export function LandingPage() {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const locale = i18n.language.split("-")[0] ?? "fa";
   const pilgrimageYear = formatNumber(currentPersianYear(), locale);
+  const [headline, accent] = t("landing.heroTitle").split("\n");
   const [audience, setAudience] = useState<AnnouncementAudience>(
     announcementAudiences.PILGRIMS,
   );
@@ -159,115 +121,110 @@ export function LandingPage() {
 
   return (
     <LandingShell>
-      <div className="space-y-8 pb-10 pt-4 sm:space-y-10 sm:pt-5">
-        <section className="mx-auto w-full max-w-6xl px-4 sm:px-8">
-          <div className="landing-hero relative overflow-hidden rounded-[28px] px-6 py-7 text-white sm:px-8 sm:py-8 lg:px-10">
-            <div className="landing-hero-pattern pointer-events-none absolute inset-0" />
-            <div className="relative grid items-center gap-6 lg:grid-cols-[1fr_auto]">
-              <div className="max-w-xl">
-                <p className="text-xs font-medium tracking-wide text-mint-300">
-                  {t("landing.heroEyebrow")}
-                </p>
-                <h1 className="mt-2 text-3xl font-semibold leading-tight sm:text-4xl lg:text-[2.6rem]">
-                  {t("landing.heroTitle")}
-                </h1>
-                <p className="mt-2 text-sm leading-6 text-white/80 sm:text-base">
-                  {t("landing.heroSubtitle")}
-                </p>
-                <p
-                  lang="ar"
-                  dir="rtl"
-                  className="mt-3 text-sm font-medium text-gold-400"
-                >
-                  {t("landing.heroBlessing")}
-                </p>
-                <div className="mt-5 flex flex-wrap gap-3">
-                  <Link
-                    to={pilgrimageTo}
-                    className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-teal-800 shadow-[0_10px_24px_rgba(20,40,40,0.16)] transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                  >
-                    <ScrollText className="size-4" aria-hidden />
-                    {t("landing.pilgrimage.heroAction", {
-                      year: pilgrimageYear,
-                    })}
-                  </Link>
-                </div>
-              </div>
-              <div className="hidden justify-self-center lg:block">
-                <img
-                  src={shrineImage}
-                  alt={t("landing.heroImageAlt")}
-                  className="h-64 w-auto rounded-3xl object-cover shadow-[0_18px_40px_rgba(12,40,38,0.35)] ring-1 ring-white/25"
-                />
-              </div>
+      <div className="space-y-12 pb-16 sm:space-y-16">
+        <section className="landing-hero mx-auto grid w-full max-w-6xl items-center gap-4 px-4 pt-8 sm:px-8 md:grid-cols-2">
+          <div className="hero-copy min-w-0 text-center md:text-start">
+            <p className="hero-blessing">
+              <Shamsa className="size-6 shrink-0 text-[#ac7b30]" />
+              <bdi lang="ar">{t("landing.heroBlessing")}</bdi>
+            </p>
+            <h1>
+              {headline}
+              {accent && <span className="block text-[#0b8788]">{accent}</span>}
+            </h1>
+            <p className="mx-auto max-w-md text-base leading-8 text-[#465f68] md:mx-0 lg:text-lg">
+              {t("landing.heroSubtitle")}
+            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-start lg:gap-6">
+              <Link to={pilgrimageTo} className="landing-cta">
+                <ScrollText className="size-5 shrink-0" aria-hidden />
+                {t("landing.pilgrimage.heroAction", { year: pilgrimageYear })}
+                <ArrowLeft className="size-4 shrink-0 ltr:rotate-180" aria-hidden />
+              </Link>
+              <Link to="/participations" className="inline-flex min-h-11 items-center gap-2 font-bold text-teal-800 hover:underline">
+                <Shamsa className="size-5" />
+                {t("landing.nav.participations")}
+              </Link>
             </div>
           </div>
+          <ShrineScene />
+        </section>
+
+        <section aria-label={t("landing.servicesTitle")} className="landing-services mx-auto grid w-full max-w-6xl gap-5 px-4 sm:px-8 md:grid-cols-3">
+          <ServiceCard
+            to={volunteerTo}
+            art="service"
+            title={t("landing.volunteer.inviteTitle")}
+            hint={t("landing.volunteer.hint")}
+            action={t("landing.volunteer.inviteAction")}
+          />
+          <ServiceCard
+            to="/introduce-accommodation"
+            art="stay"
+            title={t("landing.introduceAccommodation.title")}
+            hint={t("landing.introduceAccommodation.hint")}
+            action={t("landing.introduceAccommodation.action")}
+          />
+          <ServiceCard
+            to="/participations/campaigns"
+            art="campaign"
+            title={t("landing.participations.listTitle")}
+            hint={t("landing.participations.cashHint")}
+            action={t("landing.participations.cashAction")}
+          />
         </section>
 
         {news.data?.length ? (
-          <LandingSection
-            title={t("landing.news.title")}
-            hint={t("landing.news.hint")}
-          >
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {news.data.slice(0, 3).map((item) => (
-                <Link
-                  key={item.id}
-                  to={`/news/${item.id}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-[28px] border border-white bg-white shadow-[0_12px_32px_rgba(20,40,40,0.06)] transition hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(46,189,182,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
-                >
-                  <div className="relative h-32 overflow-hidden bg-gradient-to-e from-teal-500 via-mint-500 to-teal-400">
-                    {item.imageId ? (
-                      <img
-                        src={getImageUrl(item.imageId)}
-                        alt=""
-                        className="size-full object-cover transition duration-500 group-hover:scale-105"
-                      />
-                    ) : null}
-                  </div>
-                  <div className="flex flex-1 flex-col p-4">
-                    <span className="inline-flex items-center gap-2 text-xs text-ink-400">
-                      <Newspaper
-                        className="size-3.5 text-teal-600"
-                        aria-hidden
-                      />
-                      <DateText value={item.publishedAt} />
-                    </span>
-                    <span
-                      className="mt-2 block text-base font-semibold leading-6 text-ink-900"
-                      lang={item.contentLocale || locale}
-                      dir={languageDir(item.contentLocale || locale)}
-                    >
-                      {item.title}
-                    </span>
-                    {item.summary ? (
-                      <span
-                        className="mt-1 line-clamp-2 flex-1 text-sm leading-6 text-ink-500"
-                        lang={item.contentLocale || locale}
-                        dir={languageDir(item.contentLocale || locale)}
-                      >
-                        {item.summary}
+          <section className="mx-auto w-full max-w-6xl px-4 sm:px-8" aria-labelledby="landing-news-title">
+            <div className="landing-panel landing-news">
+              <header>
+                <h2 id="landing-news-title" className="landing-heading">{t("landing.news.title")}</h2>
+                <p className="mt-1 text-sm leading-6 text-ink-700">{t("landing.news.hint")}</p>
+              </header>
+              <ShrineScene variant="pilgrims" />
+              <ul className="min-w-0 divide-y divide-teal-900/10">
+                {news.data.slice(0, 3).map((item) => (
+                  <li key={item.id}>
+                    <Link to={`/news/${item.id}`} className="landing-news-link group">
+                      <span className="landing-news-cover grid shrink-0 place-items-center overflow-hidden rounded-2xl">
+                        {item.imageId ? (
+                          <img
+                            src={getImageUrl(item.imageId)}
+                            alt=""
+                            loading="lazy"
+                            className="size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+                          />
+                        ) : <Newspaper className="size-7 text-teal-800" aria-hidden />}
                       </span>
-                    ) : null}
-                    <span className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-teal-700">
-                      {t("landing.news.readMore")}
-                      <ArrowLeft
-                        className="size-4 ltr:rotate-180"
-                        aria-hidden
-                      />
-                    </span>
-                  </div>
-                </Link>
-              ))}
+                      <div className="min-w-0 flex-1">
+                        <span className="flex items-center gap-1.5 text-xs text-teal-800">
+                          <CalendarDays className="size-3.5" aria-hidden />
+                          <DateText value={item.publishedAt} />
+                        </span>
+                        <div lang={item.contentLocale || locale} dir={languageDir(item.contentLocale || locale)}>
+                          <h3 className="mt-1 line-clamp-2 text-base leading-7 font-bold text-[#153e49] group-hover:text-teal-800">
+                            {item.title}
+                          </h3>
+                          {item.summary && (
+                            <p className="mt-1 line-clamp-2 text-sm leading-6 text-ink-700">{item.summary}</p>
+                          )}
+                        </div>
+                      </div>
+                      <span className="sr-only">{t("landing.news.readMore")}</span>
+                      <ArrowLeft className="size-5 shrink-0 text-teal-800 ltr:rotate-180" aria-hidden />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </LandingSection>
+          </section>
         ) : null}
 
         <section className="mx-auto w-full max-w-6xl px-4 sm:px-8">
-          <div className="grid items-stretch gap-4 lg:grid-cols-3">
-            <div className="lg:col-span-2">
+          <div className="landing-panel">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="mb-3 max-w-2xl">
-                <h2 className="text-xl font-semibold text-ink-900 sm:text-2xl">
+                <h2 className="landing-heading">
                   {t("landing.announcements.title")}
                 </h2>
                 <p className="mt-1 text-sm leading-6 text-ink-500">
@@ -275,7 +232,7 @@ export function LandingPage() {
                 </p>
               </div>
               <div
-                role="tablist"
+                role="group"
                 aria-label={t("landing.announcements.title")}
                 className="mb-3 flex flex-wrap gap-2"
               >
@@ -287,13 +244,12 @@ export function LandingPage() {
                       <button
                         key={value}
                         type="button"
-                        role="tab"
-                        aria-selected={selected}
+                        aria-pressed={selected}
                         onClick={() => setAudience(value)}
                         className={`inline-flex min-h-10 items-center gap-2 rounded-2xl px-3.5 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 ${
                           selected
-                            ? "bg-teal-500 text-white shadow-sm"
-                            : "bg-white text-ink-600 ring-1 ring-line hover:bg-teal-50 hover:text-teal-800"
+                            ? "bg-teal-100 text-teal-900 ring-1 ring-teal-400"
+                            : "text-ink-700 hover:bg-teal-50 hover:text-teal-800"
                         }`}
                       >
                         <Icon className="size-4" aria-hidden />
@@ -303,6 +259,8 @@ export function LandingPage() {
                   },
                 )}
               </div>
+            </div>
+            <div aria-live="polite">
               {announcements.isSuccess && !audienceItems.length ? (
                 <FormEmptyHint>
                   {t("landing.announcements.empty")}
@@ -313,7 +271,7 @@ export function LandingPage() {
                     <Link
                       key={item.id}
                       to={`/announcements/${item.id}`}
-                      className="group flex items-start gap-3 rounded-[20px] border border-white bg-white px-4 py-3 shadow-[0_10px_28px_rgba(20,40,40,0.05)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(46,189,182,0.14)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
+                      className="group flex items-start gap-3 rounded-2xl bg-cream-50 px-4 py-4 transition hover:bg-teal-50"
                     >
                       <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
                         <Megaphone className="size-4" aria-hidden />
@@ -347,34 +305,7 @@ export function LandingPage() {
                 </div>
               ) : null}
             </div>
-            <VolunteerInviteCard to={volunteerTo} />
           </div>
-        </section>
-
-        <section className="mx-auto w-full max-w-6xl px-4 sm:px-8">
-          <Link
-            to="/introduce-accommodation"
-            className="group flex flex-col gap-3 rounded-[24px] border border-white bg-white p-4 shadow-[0_12px_32px_rgba(20,40,40,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_40px_rgba(46,189,182,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 sm:flex-row sm:items-center sm:px-5 sm:py-4"
-          >
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-teal-500 text-white shadow-[0_10px_22px_rgba(46,189,182,0.32)]">
-              <Building2 className="size-7" aria-hidden />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="text-xs font-medium text-teal-700">
-                {t("landing.introduceAccommodation.eyebrow")}
-              </span>
-              <span className="mt-1 block text-lg font-semibold text-ink-900">
-                {t("landing.introduceAccommodation.title")}
-              </span>
-              <span className="mt-0.5 block text-sm leading-6 text-ink-500">
-                {t("landing.introduceAccommodation.hint")}
-              </span>
-            </span>
-            <span className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-2xl bg-mint-500 px-4 py-2.5 text-sm font-semibold text-white transition group-hover:bg-mint-400">
-              {t("landing.introduceAccommodation.action")}
-              <ArrowLeft className="size-4 ltr:rotate-180" aria-hidden />
-            </span>
-          </Link>
         </section>
 
         {campaigns.data?.length ? (

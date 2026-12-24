@@ -1,0 +1,198 @@
+.auth-portal {
+  --auth-pattern: url("../../assets/girih.svg");
+  --auth-ink: #153e49;
+  background: linear-gradient(145deg, #e7f6f1eb, #fffaf1f5 48%, #e3f4efec), var(--auth-pattern);
+}
+
+.auth-portal > main {
+  padding-block: clamp(1.25rem, 5vh, 4rem);
+}
+
+.auth-frame {
+  display: grid;
+  width: min(100%, 54rem);
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  overflow: hidden;
+  background: white;
+  border: 1px solid #fff;
+  border-radius: 1.75rem;
+  box-shadow: 0 22px 65px -20px #17485436, 0 3px 8px #12414a08;
+}
+
+.auth-frame-wide {
+  width: min(100%, 64rem);
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+}
+
+.auth-sanctuary {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  align-items: end;
+  overflow: hidden;
+  background: #123d43;
+}
+
+.auth-sanctuary img,
+.auth-sanctuary::before,
+.auth-sanctuary::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.auth-sanctuary img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0 0;
+  z-index: -2;
+}
+
+.auth-sanctuary::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(180deg, #0b3a4210 40%, #072c3555 69%, #062e35f5);
+}
+
+.auth-sanctuary::after {
+  content: "";
+  inset: .75rem;
+  border: 1px solid #f6da9666;
+  border-radius: 1rem;
+}
+
+.auth-salutation {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  font-size: clamp(1rem, 1.55vw, 1.3rem);
+  font-weight: 700;
+  line-height: 2;
+  color: #fffbef;
+  text-shadow: 0 1px 6px #00222c;
+}
+
+.auth-salutation span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  color: #efce87;
+  margin-bottom: .5rem;
+}
+
+.auth-salutation span::before,
+.auth-salutation span::after {
+  content: "";
+  width: 20%;
+  height: 1px;
+  background: currentColor;
+  opacity: .68;
+}
+
+.auth-frame [data-form-card] {
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.auth-frame [data-form-card] > header {
+  padding: 1.75rem clamp(1.25rem, 3vw, 2.5rem);
+  background: linear-gradient(120deg, #f7fcf9f5, #dcf6f0e6), var(--auth-pattern);
+  border-bottom: 1px solid #dceee9;
+}
+
+.auth-frame h2 {
+  color: var(--auth-ink);
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  line-height: 1.55;
+}
+
+.auth-frame form {
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.auth-frame-wide form { padding-block: 1.5rem; }
+
+.auth-frame label { color: var(--auth-ink); }
+
+.auth-frame input,
+.auth-frame button[aria-haspopup="listbox"] {
+  min-height: 2.9rem;
+  border-radius: .8rem;
+  background-color: #fcfdfb;
+  border-color: #ccdfdb;
+}
+
+.auth-frame input:focus:not([aria-invalid="true"]) {
+  border-color: #1ab0a7;
+  background-color: white;
+  box-shadow: 0 0 0 4px #2ebdb615;
+}
+
+.auth-frame .auth-submit {
+  min-height: 3.1rem;
+  background: linear-gradient(135deg, #60ddce, #35c6bd);
+  color: #083f48;
+  font-weight: 700;
+  font-size: 1rem;
+  border-radius: .9rem;
+  box-shadow: 0 8px 18px -8px #166d7160;
+}
+
+.auth-frame .auth-submit:hover:enabled {
+  box-shadow: 0 10px 24px -8px #166d7180;
+}
+
+.auth-switch {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .65rem;
+  flex-wrap: wrap;
+  border-top: 1px solid #e0efec;
+  padding-top: 1rem;
+  font-size: .875rem;
+  color: #506771;
+}
+
+.auth-switch a {
+  display: inline-flex;
+  gap: .4rem;
+  align-items: center;
+  color: #076d70;
+  font-weight: 700;
+}
+
+.auth-switch a:hover { text-decoration: underline; }
+
+@media (max-width: 52rem) {
+  .auth-frame {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 32rem;
+    border-radius: 1.3rem;
+  }
+  .auth-frame-wide { max-width: 39rem; }
+  .auth-sanctuary { grid-row: 1; min-height: 7rem; align-items: center; }
+  .auth-sanctuary img { object-position: 50% 84%; }
+  .auth-sanctuary::before { background: #042d38a8; }
+  .auth-salutation { padding-block: 1.2rem; }
+  .auth-frame [data-form-card] > header { padding-block: 1.2rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-frame { animation: auth-reveal .5s ease-out; }
+  .auth-sanctuary img { animation: sanctuary-light 9s ease-in-out infinite alternate; }
+  .auth-frame .auth-submit:hover:enabled { transform: translateY(-1px); }
+}
+
+@keyframes auth-reveal {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes sanctuary-light {
+  from { filter: brightness(.96); }
+  to { filter: brightness(1.09); }
+}

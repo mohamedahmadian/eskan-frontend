@@ -3,9 +3,9 @@ import {
   CreditCard,
   Gift,
   Hash,
-  HeartPulse,
   Landmark,
   Package,
+  Pill,
   ShoppingBasket,
   Sparkles,
   Wallet,
@@ -22,7 +22,7 @@ import type { PublicPaymentMethods } from '../../types/app'
 const inKindItemIcons = {
   blanket: Package,
   food: ShoppingBasket,
-  medicine: HeartPulse,
+  medicine: Pill,
   hygiene: Sparkles,
   stay: BedDouble,
 } as const satisfies Record<string, LucideIcon>

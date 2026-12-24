@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 510">
+  <defs>
+    <linearGradient id="hills" x2="0" y2="1">
+      <stop stop-color="#668e8c"/><stop offset="1" stop-color="#204954"/>
+    </linearGradient>
+    <linearGradient id="road" x2="0" y2="1">
+      <stop stop-color="#ffe9ad"/><stop offset="1" stop-color="#bc9058"/>
+    </linearGradient>
+    <linearGradient id="veil" x2="0" y2="1">
+      <stop stop-color="#0e3143" stop-opacity="0"/><stop offset="1" stop-color="#0e3143" stop-opacity=".86"/>
+    </linearGradient>
+    <g id="walker" fill="currentColor">
+      <path d="M-6-87Q-7-96 1-96T8-87L5-79 5-76 13-72 17-57 21-54 29-59 31-56 21-48 12-50 11-40 14-36 10-34 8-17 13-4 18-1 16 1 7 0 0-21-2-31-8-17-13-3-9-1-10 1-20 1-18-6-15-20-10-36-13-39-13-55-18-42-22-43-18-65-14-73-5-77Z"/>
+      <path d="M-15-69Q-11-77 4-73L10-61 6-46-12-45-17-53Z" fill="#244953"/>
+      <path d="M-14-64-1-66 7-63M-13-55-10-50 4-51 6-56M-6-78Q3-72 9-75L13-67" fill="none" stroke="#bdac80" stroke-width="1.4"/>
+      <path d="M-6-93Q1-98 7-92L9-88-7-89Z" fill="#bba777"/>
+      <path d="M30-63 24 1" stroke="currentColor" stroke-width="2.4"/>
+    </g>
+    <g id="cloak" fill="currentColor">
+      <path d="M-5-71Q-7-81 1-82 10-83 11-66L15-53 15-38 23-11 13-8 14-3 19 0H8L4-7-6-7-9 0H-18L-14-9-23-11-16-31-14-53-10-64Z"/>
+      <path d="M-6-70Q-2-63 9-58M-14-13Q-4-29-4-53M10-43 16-14" stroke="#567579" stroke-width="1.5" fill="none"/>
+    </g>
+  </defs>
+  <path d="M96 362H504V391Q504 455 440 455H160Q96 455 96 391Z" fill="url(#veil)"/>
+  <path d="M37 428Q112 385 169 409L200 403 246 419 314 427 377 411 420 415 470 393Q497 407 566 423L524 454 413 473 163 469 75 453Z" fill="url(#hills)"/>
+  <path d="M28 439Q131 416 247 427L302 422Q446 408 577 440L513 458Q330 504 99 461Z" fill="#193f49"/>
+  <path d="M300 419Q382 421 313 441T376 478Q311 486 221 477 201 454 281 440T300 419Z" fill="url(#road)"/>
+  <g color="#1b3641">
+    <use href="#walker" transform="translate(300 424) scale(.19)"/>
+    <use href="#cloak" transform="translate(317 426) scale(.22)"/>
+    <use href="#walker" transform="translate(289 431) scale(.3)"/>
+    <use href="#cloak" transform="translate(346 433) scale(.33)"/>
+    <use href="#walker" transform="translate(365 436) scale(-.39 .39)"/>
+    <use href="#cloak" transform="translate(259 440) scale(.46)"/>
+    <use href="#walker" transform="translate(236 445) scale(.56)"/>
+  </g>
+  <g color="#112e3b">
+    <use href="#cloak" transform="translate(390 452) scale(.7)"/>
+    <use href="#cloak" transform="translate(426 460) scale(.94)"/>
+    <use href="#walker" transform="translate(471 457) scale(-.76 .76)"/>
+    <use href="#walker" transform="translate(185 466) scale(.97)"/>
+    <use href="#walker" transform="translate(123 460) scale(1.14)"/>
+  </g>
+  <path d="M50 451Q175 478 269 482L193 484 109 472ZM556 450Q488 474 349 482L438 482Z" fill="#193f49"/>
+</svg>

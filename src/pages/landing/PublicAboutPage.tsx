@@ -2,7 +2,7 @@ import { Building2, CalendarRange, MessageCircle, Phone, Send, UserRound } from 
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { LoadingState } from "../../components/ui/Form";
-import { FormCardHeaderDecor, FormEmptyHint, FormMetaChip } from "../../components/ui/FormLayout";
+import { FormEmptyHint, FormMetaChip } from "../../components/ui/FormLayout";
 import { useBrandDisplay } from "../../hooks/useHeadquartersSummary";
 import { api, getImageUrl } from "../../lib/api";
 import {
@@ -33,18 +33,18 @@ export function PublicAboutPage() {
 
   return (
     <LandingShell>
-      <div className="space-y-12 pb-16 pt-6 sm:space-y-16 sm:pt-8">
+      <div className="space-y-9 pb-16 pt-6 sm:space-y-12 sm:pt-8">
         <section className="mx-auto w-full max-w-6xl px-4 sm:px-8">
           <LandingPageHeader
             icon={Building2}
             eyebrow={t("landing.about.eyebrow")}
-            title={brandTitle}
+            title={localizeDigits(brandTitle, locale)}
             subtitle={
               intro ? (
                 <p className="whitespace-pre-wrap text-sm leading-8 text-ink-600">
                   {intro}
                 </p>
-              ) : undefined
+              ) : t("landing.about.hint")
             }
             chips={
               years != null ? (
@@ -60,13 +60,10 @@ export function PublicAboutPage() {
         </section>
 
         <section className="mx-auto w-full max-w-6xl px-4 sm:px-8">
-          <div className="mb-8 max-w-2xl">
-            <h2 className="text-xl font-semibold text-ink-900 sm:text-2xl">
+          <div className="mb-5 max-w-2xl">
+            <h2 className="landing-heading">
               {t("landing.about.unitsTitle")}
             </h2>
-            <p className="mt-2 text-sm leading-7 text-ink-500">
-              {t("landing.about.unitsHint")}
-            </p>
           </div>
           {query.isLoading ? <LoadingState /> : null}
           {query.isFetched && !units.length ? (
@@ -80,14 +77,15 @@ export function PublicAboutPage() {
                     <a
                       key={unit.id}
                       href={`#unit-${unit.id}`}
-                      className="inline-flex min-h-10 items-center rounded-2xl bg-white px-3.5 py-2 text-sm font-medium text-ink-700 ring-1 ring-line transition hover:bg-teal-50 hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
+                      className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-teal-900 ring-1 ring-teal-100 transition hover:bg-teal-100"
                     >
+                      <Building2 className="size-4 text-teal-700" aria-hidden />
                       {unit.name}
                     </a>
                   ))}
                 </div>
               ) : null}
-              <div className="space-y-8">
+              <div className="space-y-5">
                 {units.map((unit, index) => (
                   <UnitSection
                     key={unit.id}
@@ -116,37 +114,21 @@ function UnitSection({
 }) {
   const { t } = useTranslation();
   const latinPhone = unit.phone ? parseDigitString(unit.phone) : "";
-  const mint = index % 2 === 1;
-
   return (
     <article
       id={`unit-${unit.id}`}
-      className="scroll-mt-24 overflow-hidden rounded-[32px] border border-white bg-white shadow-[0_12px_32px_rgba(20,40,40,0.06)]"
+      className="landing-panel scroll-mt-28"
     >
-      <div className="relative overflow-hidden bg-gradient-to-e from-mint-50 via-white to-teal-50 px-5 py-4 sm:px-7">
-        <FormCardHeaderDecor />
-        <div className="relative flex items-center gap-3">
-          <span
-            className={`flex size-11 items-center justify-center rounded-2xl text-white shadow-[0_10px_22px_rgba(46,189,182,0.32)] ${
-              mint ? "bg-mint-500" : "bg-teal-500"
-            }`}
-          >
-            <Building2 className="size-5" aria-hidden />
-          </span>
-          <div className="min-w-0">
-            <p className="text-[11px] font-medium text-teal-700">
-              {t("landing.about.unitLabel", {
-                n: formatNumber(index + 1, locale),
-              })}
-            </p>
-            <h3 className="break-words text-lg font-semibold text-ink-900">
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_18rem]">
+        <div className="min-w-0">
+          <header className="mb-4 flex flex-wrap items-center gap-3">
+            <span className="rounded-xl bg-teal-50 px-3 py-2 text-xs font-bold text-teal-800">
+              {t("landing.about.unitLabel", { n: formatNumber(index + 1, locale) })}
+            </span>
+            <h3 className="min-w-0 break-words text-xl font-bold text-[#153e49]">
               {unit.name}
             </h3>
-          </div>
-        </div>
-      </div>
-      <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[1fr_18rem]">
-        <div className="min-w-0">
+          </header>
           {unit.description ? (
             <p className="whitespace-pre-wrap text-sm leading-8 text-ink-600">
               {unit.description}
@@ -197,8 +179,8 @@ function UnitSection({
             ) : null}
           </div>
         </div>
-        <aside className="rounded-[24px] bg-cream-50 p-4 ring-1 ring-line/70">
-          <p className="text-xs font-medium text-teal-700">
+        <aside className="unit-manager rounded-[24px] p-5">
+          <p className="text-xs font-bold text-teal-800">
             {t("landing.about.manager")}
           </p>
           {unit.manager ? (
@@ -207,10 +189,11 @@ function UnitSection({
                 <img
                   src={getImageUrl(unit.manager.photoId)}
                   alt=""
-                  className="size-14 shrink-0 rounded-2xl object-cover ring-1 ring-teal-100"
+                  loading="lazy"
+                  className="size-14 shrink-0 rounded-full object-cover shadow-md ring-4 ring-white"
                 />
               ) : (
-                <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 ring-1 ring-teal-100">
+                <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-white text-teal-800 shadow-sm">
                   <UserRound className="size-6" aria-hidden />
                 </span>
               )}
