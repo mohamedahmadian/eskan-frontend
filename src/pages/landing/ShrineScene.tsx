@@ -103,13 +103,15 @@ export function ShrineScene({ variant = "doves" }: { variant?: "doves" | "pilgri
         <ShrineSky evening={caravan} />
         <img
           src={shrine}
+          fetchPriority={caravan ? "low" : "high"}
+          loading={caravan ? "lazy" : "eager"}
           alt={t(caravan ? "landing.news.caravanAlt" : "landing.heroImageAlt")}
           draggable={false}
           width="600"
           height="510"
         />
         <div className={caravan ? "shrine-pilgrims" : "shrine-flock"}>
-          <img src={caravan ? pilgrims : doves} alt="" draggable={false} width="600" height="510" />
+          <img src={caravan ? pilgrims : doves} loading={caravan ? "lazy" : "eager"} decoding="async" alt="" draggable={false} width="600" height="510" />
           {caravan && <PilgrimFlag />}
         </div>
       </div>

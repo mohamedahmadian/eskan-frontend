@@ -1,8 +1,7 @@
 import { useAuth } from '../auth/AuthProvider'
-import { DashboardLayout } from '../components/layout/DashboardLayout'
 import { LoadingState } from '../components/ui/LoadingState'
 import { LandingPage } from '../pages/LandingPage'
-import { OverviewPage } from '../pages/OverviewPage'
+import { DashboardLayout, OverviewPage } from './LazyDashboardLayout'
 
 export function HomePage() {
   const { user, loading } = useAuth()

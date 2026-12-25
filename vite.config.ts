@@ -3,8 +3,12 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import fa from "./src/i18n/locales/fa.json" with { type: "json" };
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
+// Keep a single source of truth for copy, but don't ship all dashboard text
+// to guests who only open the home page.
+const { app, landing, common, languages, settings, nav, headquartersInfo, headquartersPhones } = fa;
 
 /** PM2 on the public host has no nginx WebSocket proxy; HMR only matters locally. */
 function disableHmrOnPublicDevServer() {
@@ -26,6 +30,23 @@ export default defineConfig(({ command }) => {
 
   return {
     plugins: [react(), tailwindcss()],
+    define: {
+      __LANDING_FA__: { app, landing, common, languages, settings, nav, headquartersInfo, headquartersPhones },
+    },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            // Group only static dependencies. A generic vendor chunk would also
+            // download maps, charts and the picker on every public visit.
+            groups: [
+              { name: "runtime", tags: ["$initial"], test: /[\\/]node_modules[\\/]/, priority: 2 },
+              { name: "shared", tags: ["$initial"], minShareCount: 2 },
+            ],
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         "@": path.resolve(rootDir, "src"),

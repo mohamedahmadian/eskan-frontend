@@ -5,6 +5,10 @@ on:
     branches:
       - main
 
+concurrency:
+  group: eskan-frontend-production
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -22,14 +26,11 @@ jobs:
 
             cd /var/www/eskan-frontend
 
-            OLD_COMMIT=$(git rev-parse HEAD)
-
             echo "📥 Pulling latest code..."
-            git fetch origin main 
+            git fetch origin main
             git reset --hard origin/main
             git clean -fd
 
-            echo "♻️ Restarting frontend..."
-            pm2 restart eskan-frontend-dev
+            bash scripts/deploy-production.sh
 
             echo "✅ Deployment completed!"

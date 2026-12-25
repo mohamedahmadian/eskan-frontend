@@ -1,0 +1,172 @@
+.publication {
+  --overlap: clamp(2.25rem, 5vw, 3.75rem);
+  overflow-wrap: anywhere;
+}
+
+.publication-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 37%;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.75rem clamp(1.5rem, 4vw, 4rem) calc(var(--overlap) + 1.75rem);
+  overflow: hidden;
+  border: 1px solid #cbe9e2;
+  border-radius: 2rem 2rem 50% 50% / 2rem 2rem var(--overlap) var(--overlap);
+  background: linear-gradient(155deg, #e1f8f2, #fffdf4 52%, #c5efeb);
+}
+
+.publication-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--girih) center / 6rem;
+  opacity: .21;
+  mask-image: radial-gradient(ellipse at center, transparent 25%, black 100%);
+}
+
+.publication-headline h1 {
+  margin-block: 1rem 1.35rem;
+  font-size: clamp(1.55rem, 3.1vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.65;
+  color: var(--marine);
+  text-wrap: balance;
+}
+
+.publication-category,
+.publication-meta,
+.publication-meta > * {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.publication-category {
+  font-weight: 700;
+  color: #0b7374;
+}
+
+.publication-category::after {
+  content: "";
+  width: 3.2rem;
+  height: 1px;
+  background: #d5af69;
+  margin-inline-start: .35rem;
+}
+
+.publication-meta {
+  flex-wrap: wrap;
+  gap: .75rem 1.25rem;
+  font-size: .875rem;
+  font-weight: 500;
+  color: #385761;
+}
+
+.publication-meta span {
+  border-radius: 2rem;
+  background: #d4f4ed;
+  color: #075e60;
+  padding: .45rem .9rem;
+}
+
+.publication-art {
+  position: relative;
+  isolation: isolate;
+}
+
+.publication-art::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -15%;
+  background: radial-gradient(ellipse, #fff9e0 22%, #f6d58f66 40%, transparent 69%);
+}
+
+.publication-paper {
+  position: relative;
+  width: min(90%, 51rem);
+  margin: calc(-1 * var(--overlap)) auto 0;
+  padding: 2.5rem clamp(1.5rem, 5vw, 4rem);
+  border: 1px solid #e2ede7;
+  border-radius: 1.75rem;
+  background: white;
+  box-shadow: 0 18px 42px -20px #16474c33;
+  font-size: clamp(1rem, 1.35vw, 1.125rem);
+  line-height: 2.2;
+  color: #334e55;
+}
+
+.publication-ornament {
+  position: absolute;
+  inset-block-start: -1.55rem;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .6rem;
+  color: #ad7d32;
+}
+
+.publication-ornament svg {
+  box-sizing: content-box;
+  padding: .65rem;
+  border: 1px solid #ead4a8;
+  border-radius: 50%;
+  background: #fffaf0;
+  box-shadow: 0 4px 12px #916e2921;
+}
+
+.publication-ornament::before,
+.publication-ornament::after {
+  content: "";
+  width: 18%;
+  height: 1px;
+  background: #dfbe7f;
+}
+
+.publication-cover {
+  margin: 0 auto 1.75rem;
+  width: 100%;
+  max-height: 26rem;
+  object-fit: contain;
+  border-radius: 1.15rem;
+  background: #f4f8f6;
+}
+
+.publication-summary {
+  margin-bottom: 1.5rem;
+  padding: .75rem 1.25rem;
+  border-inline-start: .2rem solid var(--color-teal-500);
+  border-radius: .75rem;
+  color: #135c5f;
+  background: #f1faf7;
+  font-weight: 500;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 43rem) {
+  .publication-hero {
+    grid-template-columns: minmax(0, 1fr);
+    text-align: center;
+    padding-inline: 1rem;
+  }
+  .publication-art { width: min(72%, 14rem); margin-inline: auto; }
+  .publication-category, .publication-meta { justify-content: center; }
+  .publication-category::after { display: none; }
+  .publication-headline h1 { margin-block: .5rem .85rem; }
+  .publication-paper { width: 96%; padding: 2.15rem 1.2rem 1.5rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .publication-headline { animation: landing-arrive .55s ease-out both; }
+  .publication-paper { animation: landing-arrive .55s .12s ease-out both; }
+  .publication-ornament svg { animation: publication-turn 9s ease-in-out infinite alternate; }
+}
+
+@keyframes publication-turn {
+  from { transform: rotate(-15deg); }
+  to { transform: rotate(15deg); }
+}

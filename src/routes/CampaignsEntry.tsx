@@ -1,9 +1,11 @@
 import { useAuth } from '../auth/AuthProvider'
-import { DashboardLayout } from '../components/layout/DashboardLayout'
+import { lazy } from 'react'
+import { DashboardLayout } from './LazyDashboardLayout'
 import { LoadingState } from '../components/ui/LoadingState'
 import { PublicCampaignsPage } from '../pages/landing/PublicCampaignsPage'
-import { CampaignsListPage } from '../pages/participations/CampaignsListPage'
 import { canAccessParticipationCampaigns } from './RequireMenuAccess'
+
+const CampaignsListPage = lazy(() => import('../pages/participations/CampaignsListPage').then(m => ({ default: m.CampaignsListPage })))
 
 export function CampaignsEntry() {
   const { user, loading } = useAuth()

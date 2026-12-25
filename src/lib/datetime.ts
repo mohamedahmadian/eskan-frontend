@@ -1,4 +1,4 @@
-import { DateObject } from 'react-multi-date-picker'
+import DateObject from 'react-date-object'
 import arabic from 'react-date-object/calendars/arabic'
 import gregorian from 'react-date-object/calendars/gregorian'
 import persian from 'react-date-object/calendars/persian'

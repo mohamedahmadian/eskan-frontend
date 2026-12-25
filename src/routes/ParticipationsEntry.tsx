@@ -1,8 +1,10 @@
 import { useAuth } from '../auth/AuthProvider'
-import { DashboardLayout } from '../components/layout/DashboardLayout'
+import { lazy } from 'react'
+import { DashboardLayout } from './LazyDashboardLayout'
 import { LoadingState } from '../components/ui/LoadingState'
 import { PublicParticipationsPage } from '../pages/landing/PublicParticipationsPage'
-import { ParticipationsHomePage } from '../pages/participations/ParticipationsHomePage'
+
+const ParticipationsHomePage = lazy(() => import('../pages/participations/ParticipationsHomePage').then(m => ({ default: m.ParticipationsHomePage })))
 
 function hasParticipationsHomeMenu(
   modules: { menus: { path: string }[] }[] | undefined,

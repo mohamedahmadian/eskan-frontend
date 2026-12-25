@@ -16,12 +16,14 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthProvider'
 import { Button, cardClassName, listShellClassName } from '../../components/ui/Form'
 import { FormFactTile } from '../../components/ui/FormLayout'
+import { LoadingState } from '../../components/ui/LoadingState'
+import { ModalLoadingState } from '../../components/ui/ModalLoadingState'
 import { RoleBadges } from '../../components/ui/RoleBadges'
 import { DateText } from '../../components/ui/DateText'
 import { api } from '../../lib/api'
@@ -53,10 +55,11 @@ import { ReservationCodeBadge } from '../reservations/ReservationCodeBadge'
 import { ReservationStatusBadge } from '../reservations/ReservationStatusBadge'
 import { useDeleteOwnerDraft } from '../reservations/useDeleteOwnerDraft'
 import { HeadquartersServiceYearsCard } from './HeadquartersServiceYearsCard'
-import { PilgrimCardModal } from './PilgrimCardModal'
-import { ManagerLatestCaravanCard } from './ManagerLatestCaravanCard'
-import { PilgrimageRouteCard } from './PilgrimageRouteCard'
-import { UserLocationCard } from './UserLocationCard'
+
+const PilgrimCardModal = lazy(() => import('./PilgrimCardModal').then(m => ({ default: m.PilgrimCardModal })))
+const ManagerLatestCaravanCard = lazy(() => import('./ManagerLatestCaravanCard').then(m => ({ default: m.ManagerLatestCaravanCard })))
+const PilgrimageRouteCard = lazy(() => import('./PilgrimageRouteCard').then(m => ({ default: m.PilgrimageRouteCard })))
+const UserLocationCard = lazy(() => import('./UserLocationCard').then(m => ({ default: m.UserLocationCard })))
 
 const emptyTotals = { all: 0, inProgress: 0, pendingReview: 0, completed: 0 }
 
@@ -495,27 +498,31 @@ export function UserHomeDashboard() {
       ) : null}
 
       {showManager && managerFile?.caravan ? (
-        <ManagerLatestCaravanCard
-          reservationId={managerFile.id}
-          caravanId={managerFile.caravan.id}
-          fileCode={managerFile.code}
-          fileStatus={managerFile.status}
-          fileTo={
-            isOwnerCreateDraft(managerFile)
-              ? createWizardPath(managerFile.id)
-              : `/my-reservations/${managerFile.id}`
-          }
-        />
+        <Suspense fallback={<LoadingState variant="inline" />}>
+          <ManagerLatestCaravanCard
+            reservationId={managerFile.id}
+            caravanId={managerFile.caravan.id}
+            fileCode={managerFile.code}
+            fileStatus={managerFile.status}
+            fileTo={
+              isOwnerCreateDraft(managerFile)
+                ? createWizardPath(managerFile.id)
+                : `/my-reservations/${managerFile.id}`
+            }
+          />
+        </Suspense>
       ) : null}
 
-      {showRouteHome && walkingRouteId && latestFile ? (
-        <PilgrimageRouteCard
-          routeId={walkingRouteId}
-          reservationId={latestFile.id}
-          file={latestFile}
-        />
-      ) : showRouteHome ? (
-        <UserLocationCard />
+      {showRouteHome && !query.isLoading ? (
+        <Suspense fallback={<LoadingState variant="inline" />}>
+          {walkingRouteId && latestFile ? (
+            <PilgrimageRouteCard
+              routeId={walkingRouteId}
+              reservationId={latestFile.id}
+              file={latestFile}
+            />
+          ) : <UserLocationCard />}
+        </Suspense>
       ) : null}
 
       {query.isLoading ? (
@@ -549,10 +556,12 @@ export function UserHomeDashboard() {
 
       <HeadquartersServiceYearsCard />
       {cardOpen ? (
-        <PilgrimCardModal
-          variant={isManagerUser ? 'manager' : 'pilgrim'}
-          onClose={() => setCardOpen(false)}
-        />
+        <Suspense fallback={<ModalLoadingState onClose={() => setCardOpen(false)} />}>
+          <PilgrimCardModal
+            variant={isManagerUser ? 'manager' : 'pilgrim'}
+            onClose={() => setCardOpen(false)}
+          />
+        </Suspense>
       ) : null}
     </div>
   )

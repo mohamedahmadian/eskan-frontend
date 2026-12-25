@@ -1,45 +1,149 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 510">
   <defs>
     <linearGradient id="hills" x2="0" y2="1">
-      <stop stop-color="#668e8c"/><stop offset="1" stop-color="#204954"/>
+      <stop stop-color="#b5c3a2"/><stop offset="1" stop-color="#417f7d"/>
+    </linearGradient>
+    <linearGradient id="meadow" x2="0" y2="1">
+      <stop stop-color="#689e8a"/><stop offset="1" stop-color="#235c66"/>
     </linearGradient>
     <linearGradient id="road" x2="0" y2="1">
-      <stop stop-color="#ffe9ad"/><stop offset="1" stop-color="#bc9058"/>
+      <stop stop-color="#fff4c9"/><stop offset=".5" stop-color="#f7cd87"/><stop offset="1" stop-color="#d6a365"/>
     </linearGradient>
     <linearGradient id="veil" x2="0" y2="1">
-      <stop stop-color="#0e3143" stop-opacity="0"/><stop offset="1" stop-color="#0e3143" stop-opacity=".86"/>
+      <stop stop-color="#ffe9bd" stop-opacity="0"/><stop offset="1" stop-color="#fcd69c" stop-opacity=".65"/>
     </linearGradient>
-    <g id="walker" fill="currentColor">
-      <path d="M-6-87Q-7-96 1-96T8-87L5-79 5-76 13-72 17-57 21-54 29-59 31-56 21-48 12-50 11-40 14-36 10-34 8-17 13-4 18-1 16 1 7 0 0-21-2-31-8-17-13-3-9-1-10 1-20 1-18-6-15-20-10-36-13-39-13-55-18-42-22-43-18-65-14-73-5-77Z"/>
-      <path d="M-15-69Q-11-77 4-73L10-61 6-46-12-45-17-53Z" fill="#244953"/>
-      <path d="M-14-64-1-66 7-63M-13-55-10-50 4-51 6-56M-6-78Q3-72 9-75L13-67" fill="none" stroke="#bdac80" stroke-width="1.4"/>
-      <path d="M-6-93Q1-98 7-92L9-88-7-89Z" fill="#bba777"/>
-      <path d="M30-63 24 1" stroke="currentColor" stroke-width="2.4"/>
+    <linearGradient id="folds">
+      <stop stop-color="#173f56" stop-opacity=".33"/>
+      <stop offset=".27" stop-color="#fff9d8" stop-opacity=".2"/>
+      <stop offset=".49" stop-color="#1a4a59" stop-opacity=".15"/>
+      <stop offset=".76" stop-color="#fff6d3" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#fff3be" stop-opacity=".65"/>
+    </linearGradient>
+    <linearGradient id="linen" x2=".6" y2="1">
+      <stop stop-color="#fffcf0"/><stop offset=".6" stop-color="#f9e6bd"/><stop offset="1" stop-color="#cfaa7e"/>
+    </linearGradient>
+    <linearGradient id="brass">
+      <stop stop-color="#986034"/><stop offset=".4" stop-color="#fee59b"/><stop offset="1" stop-color="#ad713c"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#fffbe0"/><stop offset=".25" stop-color="#ffdc76" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffbb46" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Local coordinates put each pilgrim's feet on the path at (0, 0). -->
+    <path id="tunic" d="M-5-78Q-17-77-18-69L-21-46-16-44-11-59-13-34Q0-29 13-34L11-60 17-49Q19-46 28-54L26-60 21-58 16-72Q14-76 5-78Z"/>
+    <g id="traveler">
+      <ellipse rx="22" ry="3.2" fill="#173f4c" opacity=".28"/>
+      <path d="M-12-39H11L7-22 11-4 4-3-1-25-5-14-11-3-18-5-12-21Z" fill="#395b6a"/>
+      <path d="M-10-31-9-20-15-6M3-31 2-21 7-6" stroke="#71909a" stroke-width="2" fill="none"/>
+      <path d="M-18-6-10-4-7 0H-20ZM4-5H11L16-1Q16 1 4 0Z" fill="#79513d"/>
+      <g class="stride">
+        <path d="M-7-88Q-7-97 1-97T8-88L6-80V-74H-4V-80Z" fill="#d49367"/>
+        <path d="M-7-87Q-3-80 6-82L9-90-7-92Z" fill="#624234"/>
+        <path d="M-8-89Q-9-98 1-98 9-98 9-90L8-88Z" fill="url(#linen)"/>
+        <path d="M-7-92 8-91" stroke="#b58c59" stroke-dasharray="2 1"/>
+        <use href="#tunic" fill="currentColor"/>
+        <use href="#tunic" fill="url(#folds)"/>
+        <path d="M-20-46Q-23-38-18-38L-16-44M26-60Q31-64 30-57L28-54" fill="#e8ae7e"/>
+        <path d="M-16-65-18-49M-10-36Q-2-33 12-37M14-69 19-54" stroke="#fff5d3" stroke-width="1.2" fill="none" opacity=".76"/>
+        <path d="M-8-80Q2-76 9-80L14-74 7-68-11-71-14-75Z" fill="var(--sash,#eab66c)"/>
+        <path class="ribbon" d="M-10-76Q-20-69-26-73L-24-69-28-67Q-17-65-7-73Z" fill="var(--sash,#eab66c)"/>
+        <path d="M-11-72-15-56M8-73 12-54" stroke="#916749" stroke-width="3" fill="none"/>
+        <rect x="-13" y="-73" width="23" height="30" rx="6" fill="var(--pack,#bb7145)" stroke="#704f39" stroke-width="1.1"/>
+        <path d="M-12-69Q-3-72 9-68V-62Q0-58-12-62Z" fill="#fff3c8" opacity=".43"/>
+        <path d="M-9-56H6V-48H-9ZM-2-65V-58" stroke="#ffe5ad" stroke-width="1.5" fill="none"/>
+        <rect x="-14" y="-77" width="25" height="6" rx="3" fill="url(#linen)"/>
+        <path d="M-8-77V-71M5-77V-71" stroke="#8d634b" stroke-width="2"/>
+      </g>
     </g>
-    <g id="cloak" fill="currentColor">
-      <path d="M-5-71Q-7-81 1-82 10-83 11-66L15-53 15-38 23-11 13-8 14-3 19 0H8L4-7-6-7-9 0H-18L-14-9-23-11-16-31-14-53-10-64Z"/>
-      <path d="M-6-70Q-2-63 9-58M-14-13Q-4-29-4-53M10-43 16-14" stroke="#567579" stroke-width="1.5" fill="none"/>
+    <g id="walker">
+      <path d="M30-64 24 0" stroke="#96653f" stroke-width="2.4" stroke-linecap="round"/>
+      <use href="#traveler"/>
+    </g>
+    <path id="mantle" d="M-7-76Q-16-72-16-55L-18-38Q-19-22-26-11-17-5 1-7 17-3 25-11L18-31 15-52Q17-69 7-75Z"/>
+    <g id="cloak">
+      <ellipse rx="24" ry="3.2" fill="#173f4c" opacity=".26"/>
+      <path d="M-12-14H-5L-8 0H-17L-13-4ZM4-12H12L14-4 19 0H8Z" fill="#724b3b"/>
+      <use href="#mantle" fill="currentColor"/>
+      <use href="#mantle" fill="url(#folds)"/>
+      <path d="M-11-57Q-9-34-19-12M-2-45-6-11M10-48Q9-32 18-11" stroke="#e6ffef" opacity=".45" fill="none" stroke-width="1.6"/>
+      <path d="M-22-13Q-1-7 22-13" stroke="#ffdf94" stroke-width="1.4" fill="none"/>
+      <g class="stride">
+        <path d="M-13-70Q2-58 14-36" stroke="#ffe2b5" stroke-width="2.6" fill="none"/>
+        <rect x="7" y="-40" width="14" height="15" rx="4" fill="#b96f42" stroke="#794b36"/>
+        <path d="M8-37 14-33 20-37" stroke="#ffe6ac" stroke-width="1.5" fill="none"/>
+        <path d="M-8-81Q-9-91 0-92 10-92 10-78L16-63Q6-59-1-50-10-55-16-63Z" fill="var(--veil,#fff0cf)"/>
+        <path d="M-7-85Q-4-92 3-90M-9-75Q-5-67 11-64M-12-68Q-10-64-1-58L13-65" stroke="#fff" opacity=".86" fill="none" stroke-width="1.6"/>
+        <path d="M-9-79Q-1-73 9-79L12-68Q4-64-9-79" fill="#285f64" opacity=".16"/>
+        <path class="ribbon" d="M-11-69Q-15-54-29-50L-23-48-25-43Q-9-50-6-62Z" fill="var(--veil,#fff0cf)"/>
+      </g>
+    </g>
+
+    <g id="lamp">
+      <path d="M0 0V-103Q0-122 18-119Q32-117 27-105" fill="none" stroke="#38646a" stroke-width="4" stroke-linecap="round"/>
+      <path d="M0-90Q3-110 23-110M-6-5H6M-8 0H8" stroke="#b88444" stroke-width="3" fill="none"/>
+      <g transform="translate(27 -106)">
+        <g class="pendant">
+          <path d="M0 0V9" stroke="#956232" stroke-width="2.5"/>
+          <circle class="shine" cy="30" r="44" fill="url(#halo)"/>
+          <path d="M-12 19Q-9 14 0 9 9 14 12 19L8 42 0 50-8 42Z" fill="url(#brass)" stroke="#915832" stroke-width="1.5"/>
+          <path d="M-9 21H9L6 40H-6Z" fill="#ffdb71"/>
+          <path d="M-4 39V27L0 22 4 27V39Z" fill="#fffdec"/>
+          <path d="M-12 20H12M-9 41H9" stroke="#966435" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+      </g>
     </g>
   </defs>
   <path d="M96 362H504V391Q504 455 440 455H160Q96 455 96 391Z" fill="url(#veil)"/>
   <path d="M37 428Q112 385 169 409L200 403 246 419 314 427 377 411 420 415 470 393Q497 407 566 423L524 454 413 473 163 469 75 453Z" fill="url(#hills)"/>
-  <path d="M28 439Q131 416 247 427L302 422Q446 408 577 440L513 458Q330 504 99 461Z" fill="#193f49"/>
+  <path d="M28 439Q131 416 247 427L302 422Q446 408 577 440L513 458Q330 504 99 461Z" fill="url(#meadow)"/>
   <path d="M300 419Q382 421 313 441T376 478Q311 486 221 477 201 454 281 440T300 419Z" fill="url(#road)"/>
-  <g color="#1b3641">
-    <use href="#walker" transform="translate(300 424) scale(.19)"/>
-    <use href="#cloak" transform="translate(317 426) scale(.22)"/>
-    <use href="#walker" transform="translate(289 431) scale(.3)"/>
-    <use href="#cloak" transform="translate(346 433) scale(.33)"/>
-    <use href="#walker" transform="translate(365 436) scale(-.39 .39)"/>
-    <use href="#cloak" transform="translate(259 440) scale(.46)"/>
-    <use href="#walker" transform="translate(236 445) scale(.56)"/>
+  <path d="M310 446Q267 461 332 475M285 445Q225 457 258 474" fill="none" stroke="#fff4c9" opacity=".5" stroke-width="2.5"/>
+  <use href="#lamp" transform="translate(48 441) scale(.72)"/>
+  <use href="#lamp" transform="translate(550 445) scale(-1 1)" style="--delay:-3s"/>
+  <g opacity=".94">
+    <use href="#walker" transform="translate(300 424) scale(.19)" color="#7a7971"/>
+    <use href="#cloak" transform="translate(317 426) scale(.22)" color="#117f80"/>
+    <use href="#walker" transform="translate(289 431) scale(.3)" color="#fff2d9"/>
+    <use href="#cloak" transform="translate(342 433) scale(.33)" color="#427891" style="--veil:#ffcf98"/>
+    <use href="#walker" transform="translate(363 436) scale(-.39 .39)" color="#dbb378"/>
+    <use href="#cloak" transform="translate(261 440) scale(.46)" color="#a0544a"/>
+    <use href="#walker" transform="translate(234 445) scale(.56)" color="#ffe3ae" style="--pack:#276973"/>
   </g>
-  <g color="#112e3b">
-    <use href="#cloak" transform="translate(390 452) scale(.7)"/>
-    <use href="#cloak" transform="translate(426 460) scale(.94)"/>
-    <use href="#walker" transform="translate(471 457) scale(-.76 .76)"/>
-    <use href="#walker" transform="translate(185 466) scale(.97)"/>
-    <use href="#walker" transform="translate(123 460) scale(1.14)"/>
+  <use href="#cloak" transform="translate(389 454) scale(.8)" color="#387897" style="--veil:#ffcca1;--delay:-1.4s"/>
+  <use href="#walker" transform="translate(493 456) scale(.87)" color="#e8bd85" style="--pack:#267d80;--delay:-2.1s"/>
+  <use href="#cloak" transform="translate(439 465) scale(1.17)" color="#098e8b" style="--veil:#fff1d8;--delay:-.7s"/>
+  <use href="#walker" transform="translate(188 467) scale(.99)" color="#6cc9be" style="--pack:#33718a;--delay:-1.5s"/>
+  <use href="#traveler" transform="translate(123 460) scale(1.18)" color="#ffe8bc" style="--sash:#1aa59c;--pack:#ba673f"/>
+  <path d="M50 451Q175 478 269 482L193 484 109 472ZM556 450Q488 474 349 482L438 482Z" fill="#367879"/>
+  <g fill="#fff4ac">
+    <g class="motes">
+      <circle cx="91" cy="402" r="2.4"/><circle cx="213" cy="365" r="1.8"/>
+      <circle cx="301" cy="453" r="2.2"/><circle cx="414" cy="384" r="2"/>
+      <circle cx="534" cy="401" r="2.5"/>
+    </g>
+    <g class="motes" style="--delay:-3.5s">
+      <circle cx="74" cy="437" r="2"/><circle cx="225" cy="421" r="2.4"/>
+      <circle cx="281" cy="394" r="1.8"/><circle cx="360" cy="455" r="2.3"/>
+      <circle cx="472" cy="383" r="2"/>
+    </g>
   </g>
-  <path d="M50 451Q175 478 269 482L193 484 109 472ZM556 450Q488 474 349 482L438 482Z" fill="#193f49"/>
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .pendant { animation: sway 3.5s ease-in-out var(--delay, 0s) infinite alternate; }
+      .shine { animation: glow 2.6s ease-in-out var(--delay, 0s) infinite alternate; }
+      .stride { animation: step 1.45s ease-in-out var(--delay, 0s) infinite alternate; }
+      .ribbon { transform-box: fill-box; transform-origin: 100% 0; animation: breeze 2.4s ease-in-out var(--delay, 0s) infinite alternate; }
+      .motes { animation: drift 7s ease-in-out var(--delay, 0s) infinite; }
+    }
+    @keyframes sway { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+    @keyframes glow { from { opacity: .48; } to { opacity: 1; } }
+    @keyframes step { to { transform: translateY(-1.6px); } }
+    @keyframes breeze { to { transform: rotate(13deg); } }
+    @keyframes drift {
+      0% { opacity: 0; transform: translate(0, 0); }
+      45% { opacity: 1; }
+      100% { opacity: 0; transform: translate(13px, -44px); }
+    }
+  </style>
 </svg>

@@ -1,9 +1,11 @@
 import { useAuth } from '../auth/AuthProvider'
-import { DashboardLayout } from '../components/layout/DashboardLayout'
+import { lazy } from 'react'
+import { DashboardLayout } from './LazyDashboardLayout'
 import { LoadingState } from '../components/ui/LoadingState'
 import { PublicInKindPage } from '../pages/landing/PublicInKindPage'
-import { InKindPage } from '../pages/participations/InKindPage'
 import { canAccessParticipationInKind } from './RequireMenuAccess'
+
+const InKindPage = lazy(() => import('../pages/participations/InKindPage').then(m => ({ default: m.InKindPage })))
 
 export function InKindEntry() {
   const { user, loading } = useAuth()

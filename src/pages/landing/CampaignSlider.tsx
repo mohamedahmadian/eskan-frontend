@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Shamsa } from '../../components/brand/Shamsa'
@@ -14,25 +14,36 @@ const AUTO_MS = 7000
 export function CampaignSlider({ items }: { items: PublicCampaign[] }) {
   const { t, i18n } = useTranslation()
   const locale = i18n.language.split('-')[0] ?? 'fa'
-  const [index, setIndex] = useState(0)
+  const [position, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
+  const slider = useRef<HTMLDivElement>(null)
   const count = items.length
+  const index = count ? position % count : 0
   const item = items[index]
 
   useEffect(() => {
-    if (count < 2 || paused) return
+    if (count < 2 || paused || !slider.current) return
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let timer: number | undefined
+    let visible = !('IntersectionObserver' in window)
     function syncAutoplay() {
       window.clearInterval(timer)
-      if (motion.matches) return
+      if (motion.matches || !visible || document.hidden) return
       timer = window.setInterval(() => {
         setIndex((current) => (current + 1) % count)
       }, AUTO_MS)
     }
+    const observer = visible ? null : new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      syncAutoplay()
+    })
+    observer?.observe(slider.current)
     syncAutoplay()
+    document.addEventListener('visibilitychange', syncAutoplay)
     motion.addEventListener('change', syncAutoplay)
     return () => {
+      observer?.disconnect()
+      document.removeEventListener('visibilitychange', syncAutoplay)
       window.clearInterval(timer)
       motion.removeEventListener('change', syncAutoplay)
     }
@@ -46,6 +57,7 @@ export function CampaignSlider({ items }: { items: PublicCampaign[] }) {
 
   return (
     <div
+      ref={slider}
       className="relative"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -71,6 +83,9 @@ export function CampaignSlider({ items }: { items: PublicCampaign[] }) {
               <img
                 src={getImageUrl(item.imageId)}
                 alt=""
+                loading="lazy"
+                decoding="async"
+                fetchPriority="low"
                 className="size-full object-cover transition duration-700 group-hover:scale-105"
               />
             ) : (

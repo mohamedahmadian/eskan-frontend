@@ -9,7 +9,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -28,13 +28,13 @@ import type {
   PublicCampaign,
 } from "../types/app";
 import { announcementAudiences } from "../types/app";
-import { CampaignSlider } from "./landing/CampaignSlider";
 import { LandingShell } from "./landing/LandingShell";
 import { ServiceCard } from "./landing/ServiceCard";
 import { ShrineScene } from "./landing/ShrineScene";
 
 const HONORARY_APPLY_PATH = "/honorary-apply";
 const PILGRIMAGE_PATH = "/my-reservations/new";
+const CampaignSlider = lazy(() => import("./landing/CampaignSlider").then(m => ({ default: m.CampaignSlider })));
 
 const audienceIcons: Record<AnnouncementAudience, LucideIcon> = {
   PILGRIMS: Users,
@@ -83,8 +83,21 @@ export function LandingPage() {
     ? PILGRIMAGE_PATH
     : withNext("/register", PILGRIMAGE_PATH);
 
+  const updatesRef = useRef<HTMLElement>(null);
+  const [loadUpdates, setLoadUpdates] = useState(() => !("IntersectionObserver" in window));
+  useEffect(() => {
+    if (loadUpdates || !updatesRef.current) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setLoadUpdates(true);
+    }, { rootMargin: "300px 0px" });
+    observer.observe(updatesRef.current);
+    return () => observer.disconnect();
+  }, [loadUpdates]);
+
   const news = useQuery({
     queryKey: ["public", "headquarters-news", locale],
+    enabled: loadUpdates,
+    staleTime: 60_000,
     queryFn: async () => {
       const { data } = await api.get<HeadquartersNews[]>(
         "/headquarters-news/published",
@@ -94,6 +107,8 @@ export function LandingPage() {
   });
   const announcements = useQuery({
     queryKey: ["public", "headquarters-announcements", locale],
+    enabled: loadUpdates,
+    staleTime: 60_000,
     queryFn: async () => {
       const { data } = await api.get<HeadquartersAnnouncement[]>(
         "/headquarters-announcements/published",
@@ -103,6 +118,8 @@ export function LandingPage() {
   });
   const campaigns = useQuery({
     queryKey: ["public", "participation-campaigns", locale],
+    enabled: loadUpdates,
+    staleTime: 60_000,
     queryFn: async () => {
       const { data } = await api.get<PublicCampaign[]>(
         "/participation-campaigns/public",
@@ -192,6 +209,8 @@ export function LandingPage() {
                             src={getImageUrl(item.imageId)}
                             alt=""
                             loading="lazy"
+                            decoding="async"
+                            fetchPriority="low"
                             className="size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
                           />
                         ) : <Newspaper className="size-7 text-teal-800" aria-hidden />}
@@ -220,7 +239,7 @@ export function LandingPage() {
           </section>
         ) : null}
 
-        <section className="mx-auto w-full max-w-6xl px-4 sm:px-8">
+        <section ref={updatesRef} className="mx-auto w-full max-w-6xl px-4 sm:px-8">
           <div className="landing-panel">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="mb-3 max-w-2xl">
@@ -313,7 +332,9 @@ export function LandingPage() {
             title={t("landing.participations.sectionTitle")}
             hint={t("landing.participations.sectionHint")}
           >
-            <CampaignSlider items={campaigns.data} />
+            <Suspense fallback={<div className="min-h-56" aria-busy="true" />}>
+              <CampaignSlider items={campaigns.data} />
+            </Suspense>
           </LandingSection>
         ) : null}
       </div>

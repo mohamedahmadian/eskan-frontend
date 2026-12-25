@@ -11,6 +11,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
+import { lazy } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
@@ -30,10 +31,11 @@ import { HonoraryReadinessCard } from './dashboard/HonoraryReadinessCard'
 import { NewAccommodationsCard } from './dashboard/NewAccommodationsCard'
 import { NewCaravansCard } from './dashboard/NewCaravansCard'
 import { CampaignCard } from './participations/CampaignCard'
-import { GovernmentOrgOfficerDashboard } from './dashboard/GovernmentOrgOfficerDashboard'
-import { LicenseIssuerDashboard } from './dashboard/LicenseIssuerDashboard'
-import { StationManagerDashboard } from './dashboard/StationManagerDashboard'
-import { UserHomeDashboard } from './dashboard/UserHomeDashboard'
+
+const GovernmentOrgOfficerDashboard = lazy(() => import('./dashboard/GovernmentOrgOfficerDashboard').then(m => ({ default: m.GovernmentOrgOfficerDashboard })))
+const LicenseIssuerDashboard = lazy(() => import('./dashboard/LicenseIssuerDashboard').then(m => ({ default: m.LicenseIssuerDashboard })))
+const StationManagerDashboard = lazy(() => import('./dashboard/StationManagerDashboard').then(m => ({ default: m.StationManagerDashboard })))
+const UserHomeDashboard = lazy(() => import('./dashboard/UserHomeDashboard').then(m => ({ default: m.UserHomeDashboard })))
 
 const quickTone = {
   teal: 'bg-teal-50 text-teal-700',

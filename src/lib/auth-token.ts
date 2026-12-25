@@ -2,7 +2,12 @@ export const AUTH_TOKEN_KEY = 'eskan_token'
 export const IMPERSONATE_TOKEN_KEY = 'eskan_impersonate_token'
 
 export function getAuthToken() {
-  return sessionStorage.getItem(IMPERSONATE_TOKEN_KEY) || localStorage.getItem(AUTH_TOKEN_KEY)
+  try {
+    return sessionStorage.getItem(IMPERSONATE_TOKEN_KEY) || localStorage.getItem(AUTH_TOKEN_KEY)
+  } catch {
+    // Browsers with storage disabled can still open the public site.
+    return null
+  }
 }
 
 export function isImpersonatingSession() {

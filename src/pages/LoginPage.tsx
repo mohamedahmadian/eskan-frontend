@@ -1,10 +1,10 @@
-import { KeyRound, Lock, LogIn, User, UserPlus } from 'lucide-react'
+import { Home, KeyRound, Lock, LogIn, User, UserPlus } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useAuth } from '../auth/AuthProvider'
-import { AuthBackButton, AuthGuestLayout } from '../components/auth/AuthGuestLayout'
+import { AuthGuestLayout } from '../components/auth/AuthGuestLayout'
 import { AppForm, Button, FormField, PasswordInput, fieldClassName } from '../components/ui/Form'
 import { FormCard, formCardBodyClassName } from '../components/ui/FormLayout'
 import { isApiServerError } from '../lib/api'
@@ -47,7 +47,13 @@ export function LoginPage() {
         icon={KeyRound}
         title={t('auth.loginTitle')}
         subtitle={t('auth.loginSubtitle')}
-        action={<AuthBackButton to="/" />}
+        stackAction
+        action={
+          <Button type="button" variant="ghost" data-page-back onClick={() => navigate('/')}>
+            <Home className="size-4 text-teal-800" aria-hidden />
+            {t('landing.nav.home')}
+          </Button>
+        }
       >
         <AppForm className={formCardBodyClassName} onSubmit={onSubmit} autoFocusFirst>
           <FormField icon={User} label={t('auth.username')} htmlFor="username">

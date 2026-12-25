@@ -1,10 +1,12 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import ar from "./locales/ar.json";
-import en from "./locales/en.json";
-import fa from "./locales/fa.json";
-import hi from "./locales/hi.json";
-import ur from "./locales/ur.json";
+
+const loadTranslation = {
+  ar: () => import("./locales/ar.json"),
+  en: () => import("./locales/en.json"),
+  hi: () => import("./locales/hi.json"),
+  ur: () => import("./locales/ur.json"),
+};
 
 export const languages = {
   fa: { dir: "rtl" as const, enabled: true },
@@ -57,29 +59,45 @@ export function applyDocumentLanguage(lang: AppLanguage) {
   document.title = `${i18n.t("app.name")} | ${i18n.t("app.tagline")}`;
 }
 
-export function applyUiLanguage(preferred: AppLanguage) {
+let requestedLanguage: AppLanguage = "fa";
+
+export async function applyUiLanguage(preferred: AppLanguage) {
   const ui = uiLanguageFor(preferred);
-  if (i18n.language !== ui) {
-    void i18n.changeLanguage(ui).then(() => {
-      applyDocumentLanguage(ui);
-    });
+  requestedLanguage = ui;
+  if (ui !== "fa" && !i18n.hasResourceBundle(ui, "translation")) {
+    try {
+      const { default: translation } = await loadTranslation[ui]();
+      i18n.addResourceBundle(ui, "translation", translation);
+    } catch (error) {
+      // Keep the current language usable if the connection drops.
+      console.error("Could not load translations", ui, error);
+      return;
+    }
   }
-  applyDocumentLanguage(ui);
+  if (requestedLanguage !== ui) return;
+  if (i18n.language !== ui) await i18n.changeLanguage(ui);
+  if (requestedLanguage === ui) applyDocumentLanguage(ui);
 }
 
 void i18n.use(initReactI18next).init({
   resources: {
-    fa: { translation: fa },
-    ar: { translation: ar },
-    ur: { translation: ur },
-    hi: { translation: hi },
-    en: { translation: en },
+    fa: { translation: __LANDING_FA__ },
   },
   lng: "fa",
   fallbackLng: "fa",
   interpolation: { escapeValue: false },
 });
 
-applyUiLanguage(getStoredPreferredLocale());
+export const initialLanguage = applyUiLanguage(getStoredPreferredLocale());
+
+let pageTranslations: Promise<void> | undefined;
+
+// Non-home pages also need the full Persian fallback for untranslated keys.
+export function loadPageTranslations() {
+  pageTranslations ??= import("./locales/fa.json").then(({ default: fa }) => {
+    i18n.addResourceBundle("fa", "translation", fa);
+  });
+  return pageTranslations;
+}
 
 export default i18n;

@@ -48,7 +48,7 @@ function endImpersonationWindow() {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const [user, setUser] = useState<AuthUser | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => Boolean(getAuthToken()))
 
   const applyUser = useCallback((next: AuthUser) => {
     setUser(next)

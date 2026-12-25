@@ -376,7 +376,7 @@ a.contact-channel:hover { background-color: #e7fbf6; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-copy, .landing-mobile-menu, .landing-root .landing-banner {
+  .landing-mobile-menu, .landing-root .landing-banner {
     animation: landing-arrive .55s ease-out both;
   }
   .shrine-model {

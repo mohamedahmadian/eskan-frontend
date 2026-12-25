@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import {
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -54,6 +55,7 @@ import type {
 } from "../../types/app";
 import { AppLogo } from "../brand/AppLogo";
 import { FormCardHeaderDecor } from "../ui/FormLayout";
+import { LoadingState } from "../ui/LoadingState";
 import { PageTransition } from "../ui/PageTransition";
 import { AdminFooter } from "./AdminFooter";
 import { ImpersonationBanner } from "./ImpersonationBanner";
@@ -1014,7 +1016,9 @@ export function DashboardLayout({ children }: { children?: ReactNode }) {
               }`}
             >
               <PageTransition>
-                {children ?? <Outlet />}
+                <Suspense fallback={<LoadingState />}>
+                  {children ?? <Outlet />}
+                </Suspense>
               </PageTransition>
             </main>
             <AdminFooter branding={branding} compactEnd={showQuickToolsFab} />

@@ -17,6 +17,7 @@ export function useHeadquartersSummary() {
   const locale = i18n.language.split('-')[0] ?? 'fa'
   return useQuery({
     queryKey: [...headquartersSummaryQueryKey, locale],
+    staleTime: 5 * 60_000,
     queryFn: async () => {
       const { data } = await api.get<HeadquartersServiceSummary>('/headquarters-info/summary')
       return data

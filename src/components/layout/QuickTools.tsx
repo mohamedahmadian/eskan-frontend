@@ -1,16 +1,19 @@
 import { Building2, CalendarDays, ClipboardList, FileSearch, LayoutDashboard, LocateFixed, ScanSearch, X } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthProvider'
 import { hasNoRoles, isAdmin, isPilgrim } from '../../lib/roles'
-import { ReceptionDesk } from '../../pages/reception/ReceptionDesk'
-import { AccommodationSearchModal } from '../../pages/accommodations/AccommodationSearchModal'
-import { ReservationFileSearchModal } from '../../pages/reservations/ReservationFileSearchModal'
+import { LoadingState } from '../ui/LoadingState'
+import { ModalLoadingState } from '../ui/ModalLoadingState'
 import { hasMenuAccess, hasModuleAccess } from '../../routes/RequireMenuAccess'
 import { AppModal } from '../ui/AppModal'
 import { cardClassName, cancelPendingFormEnter } from '../ui/Form'
 import { QuickToolsContext } from './quick-tools-context'
+
+const ReceptionDesk = lazy(() => import('../../pages/reception/ReceptionDesk').then(m => ({ default: m.ReceptionDesk })))
+const AccommodationSearchModal = lazy(() => import('../../pages/accommodations/AccommodationSearchModal').then(m => ({ default: m.AccommodationSearchModal })))
+const ReservationFileSearchModal = lazy(() => import('../../pages/reservations/ReservationFileSearchModal').then(m => ({ default: m.ReservationFileSearchModal })))
 
 const DOUBLE_ENTER_MS = 500
 const TRIPLE_KEY_MS = 500
@@ -421,12 +424,17 @@ export function QuickToolsProvider({ children }: { children: ReactNode }) {
       {canReception && searchOpen ? (
         <ReceptionSearchModal onClose={() => setSearchOpen(false)} />
       ) : null}
-      {fileSearchOpen ? (
-        <ReservationFileSearchModal onClose={() => setFileSearchOpen(false)} />
-      ) : null}
-      {accommodationSearchOpen ? (
-        <AccommodationSearchModal onClose={() => setAccommodationSearchOpen(false)} />
-      ) : null}
+      <Suspense fallback={<ModalLoadingState onClose={() => {
+        setFileSearchOpen(false)
+        setAccommodationSearchOpen(false)
+      }} />}>
+        {fileSearchOpen ? (
+          <ReservationFileSearchModal onClose={() => setFileSearchOpen(false)} />
+        ) : null}
+        {accommodationSearchOpen ? (
+          <AccommodationSearchModal onClose={() => setAccommodationSearchOpen(false)} />
+        ) : null}
+      </Suspense>
     </QuickToolsContext.Provider>
   )
 }
@@ -797,7 +805,9 @@ function ReceptionSearchModal({ onClose }: { onClose: () => void }) {
           </h2>
         </div>
         <div className={`min-h-0 p-3 sm:p-4 ${expanded ? 'flex-1 overflow-y-auto' : ''}`}>
-          <ReceptionDesk variant="modal" onExpandedChange={setExpanded} onNavigateAway={onClose} />
+          <Suspense fallback={<LoadingState variant="inline" />}>
+            <ReceptionDesk variant="modal" onExpandedChange={setExpanded} onNavigateAway={onClose} />
+          </Suspense>
         </div>
     </AppModal>
   )

@@ -1,11 +1,13 @@
 import { ChevronDown, CircleHelp, Globe, IdCard, KeyRound, LogOut, UserRound } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthProvider'
 import { getImageUrl } from '../../lib/api'
 import { formatRoles, isAccommodationManager, isCaravanManager, isPilgrim } from '../../lib/roles'
-import { PilgrimCardModal } from '../../pages/dashboard/PilgrimCardModal'
+import { ModalLoadingState } from '../ui/ModalLoadingState'
+
+const PilgrimCardModal = lazy(() => import('../../pages/dashboard/PilgrimCardModal').then(m => ({ default: m.PilgrimCardModal })))
 
 export function UserMenu() {
   const { user, logout } = useAuth()
@@ -164,10 +166,12 @@ export function UserMenu() {
         </div>
       ) : null}
       {cardOpen ? (
-        <PilgrimCardModal
-          variant={isManagerUser ? 'manager' : 'pilgrim'}
-          onClose={() => setCardOpen(false)}
-        />
+        <Suspense fallback={<ModalLoadingState onClose={() => setCardOpen(false)} />}>
+          <PilgrimCardModal
+            variant={isManagerUser ? 'manager' : 'pilgrim'}
+            onClose={() => setCardOpen(false)}
+          />
+        </Suspense>
       ) : null}
     </div>
   )
