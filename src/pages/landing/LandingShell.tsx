@@ -9,10 +9,11 @@ import { AdminFooter } from "../../components/layout/AdminFooter";
 import { LocaleSwitcher } from "../../components/layout/LocaleSwitcher";
 import { useBrandDisplay } from "../../hooks/useHeadquartersSummary";
 import { localizeDigits } from "../../lib/datetime";
+import { publicHomePath } from "../../lib/public-paths";
 import "./landing.css";
 
 const navItems = [
-  { to: "/", end: true, labelKey: "landing.nav.home", icon: Home },
+  { to: "home", end: true, labelKey: "landing.nav.home", icon: Home },
   {
     to: "/participations",
     end: false,
@@ -26,17 +27,19 @@ const navItems = [
 function LandingNavLinks({
   onNavigate,
   className,
+  homeTo,
 }: {
   onNavigate?: () => void;
   className?: string;
+  homeTo: string;
 }) {
   const { t } = useTranslation();
   return (
     <nav aria-label={t("landing.nav.menu")} className={className}>
       {navItems.map((item) => (
         <NavLink
-          key={item.to}
-          to={item.to}
+          key={item.labelKey}
+          to={item.to === "home" ? homeTo : item.to}
           end={item.end}
           onClick={onNavigate}
           className="landing-nav-link"
@@ -55,6 +58,7 @@ export function LandingShell({ children }: { children: ReactNode }) {
   const { title: brandTitle, logoSrc, branding } = useBrandDisplay();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const homeTo = publicHomePath(Boolean(user));
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -72,7 +76,7 @@ export function LandingShell({ children }: { children: ReactNode }) {
     <div className="landing-root flex min-h-svh flex-col">
       <header className="sticky top-0 z-30 border-b border-teal-900/5 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-6xl items-center gap-2 px-3 py-3 sm:gap-4 sm:px-8 sm:py-4">
-          <Link to="/" onClick={() => setMenuOpen(false)} className="flex min-w-0 items-center gap-3" aria-label={brandTitle}>
+          <Link to={homeTo} onClick={() => setMenuOpen(false)} className="flex min-w-0 items-center gap-3" aria-label={brandTitle}>
             <AppLogo
               src={logoSrc}
               className={
@@ -102,7 +106,10 @@ export function LandingShell({ children }: { children: ReactNode }) {
               <Menu className="size-5" aria-hidden />
             )}
           </button>
-          <LandingNavLinks className="hidden flex-1 items-center justify-center gap-1 lg:flex" />
+          <LandingNavLinks
+            homeTo={homeTo}
+            className="hidden flex-1 items-center justify-center gap-1 lg:flex"
+          />
           <div className="ms-auto flex shrink-0 items-center gap-2 sm:gap-3">
             <LocaleSwitcher compact />
             <Link to={user ? "/" : "/login"} className="landing-cta landing-login">
@@ -117,6 +124,7 @@ export function LandingShell({ children }: { children: ReactNode }) {
             className="landing-mobile-menu border-t border-teal-100 px-4 py-3 lg:hidden"
           >
             <LandingNavLinks
+              homeTo={homeTo}
               onNavigate={() => setMenuOpen(false)}
               className="mx-auto grid w-full max-w-6xl gap-1 sm:grid-cols-2 sm:px-4"
             />

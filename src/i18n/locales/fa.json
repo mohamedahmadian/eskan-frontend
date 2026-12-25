@@ -32,7 +32,7 @@
       "title": "تشرف به مشهد مقدس",
       "hint": "پرونده زیارتی تشکیل دهید و خدمات اسکان را پیگیری کنید.",
       "action": "تشکیل پرونده",
-      "heroAction": "ثبت درخواست تشرف {{year}}"
+      "heroAction": "درخواست تشرف به مشهد مقدس در سال {{year}}"
     },
     "introduceAccommodation": {
       "eyebrow": "محل اسکان",
@@ -115,17 +115,17 @@
       "menu": "منوی صفحه اصلی",
       "home": "صفحه اصلی",
       "participations": "مشارکت‌ها",
-      "about": "معرفی جمعیت",
+      "about": "معرفی ستاد جمعیت",
       "contact": "ارتباط با ما",
       "open": "باز کردن منو",
       "close": "بستن منو"
     },
     "about": {
-      "eyebrow": "معرفی جمعیت",
-      "title": "معرفی جمعیت",
+      "eyebrow": "معرفی ستاد جمعیت",
+      "title": "معرفی ستاد جمعیت",
       "hint": "واحدهای ستاد جمعیت و مسئولان هر بخش؛ برای هماهنگی خدمت به زائران.",
       "yearsOfService": "{{years}} سال خدمت",
-      "unitsTitle": "واحدهای جمعیت",
+      "unitsTitle": "واحدهای ستاد جمعیت خدمتگزاران زائرین پیاده",
       "unitsHint": "معرفی واحدهای ستاد جمعیت",
       "empty": "هنوز واحدی برای نمایش ثبت نشده است",
       "unitLabel": "واحد {{n}}",
@@ -224,7 +224,8 @@
     "appVersion": "نسخه",
     "todayCalendars": "تاریخ امروز",
     "showAllCalendars": "نمایش همه تقویم‌ها",
-    "hideAllCalendars": "بستن تقویم‌ها"
+    "hideAllCalendars": "بستن تقویم‌ها",
+    "viewWebsite": "مشاهده وب‌سایت"
   },
   "quickTools": {
     "open": "ابزارها",
@@ -2302,6 +2303,18 @@
     "managerSearchHint": "برای انتخاب مسئول واحد، ابتدا جستجو کنید",
     "managerSearchRequired": "عبارت جستجو را وارد کنید",
     "managerSearchNoResults": "کاربری یافت نشد",
+    "addManager": "افزودن مسئول جدید",
+    "addManagerSubtitle": "مسئول جدید با حداقل اطلاعات ساخته می‌شود و نقش مسئول واحد می‌گیرد. ورود با شماره همراه است.",
+    "managerFirstName": "نام",
+    "managerLastName": "نام خانوادگی",
+    "managerPhone": "تلفن همراه",
+    "managerNationalId": "کد ملی",
+    "managerPassword": "رمز عبور",
+    "managerPasswordHint": "رمز پیش‌فرض ۱۱۱۱۱۱۱۱ است؛ در صورت نیاز تغییر دهید. ورود با همین شماره همراه است.",
+    "managerPhoneInvalid": "شماره تلفن همراه معتبر نیست",
+    "managerNationalIdInvalid": "کد ملی معتبر نیست",
+    "managerPasswordMin": "رمز عبور باید حداقل ۸ کاراکتر باشد",
+    "managerCreated": "مسئول ثبت و انتخاب شد؛ برای ثبت نهایی فرم واحد را ذخیره کنید",
     "managerSelected": "مسئول انتخاب‌شده: {{name}}",
     "selectAsManager": "انتخاب به‌عنوان مسئول",
     "managerChosen": "انتخاب شده",

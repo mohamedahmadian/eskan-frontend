@@ -13,6 +13,7 @@ import { useAuth } from "../../auth/AuthProvider";
 import { Shamsa } from "../../components/brand/Shamsa";
 import { listShellClassName } from "../../components/ui/Form";
 import { withNext } from "../../lib/auth-redirect";
+import { publicHomePath } from "../../lib/public-paths";
 import { LandingPageHeader } from "./LandingPageHeader";
 import { LandingShell } from "./LandingShell";
 import { ServiceCard } from "./ServiceCard";
@@ -95,7 +96,7 @@ export function PublicParticipationsPage({
     >
       {embedded ? null : (
         <Link
-          to="/"
+          to={publicHomePath(Boolean(user))}
           className="inline-flex items-center gap-2 rounded-2xl text-sm font-medium text-teal-700 transition hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
         >
           <ArrowRight className="size-4 ltr:rotate-180" aria-hidden />

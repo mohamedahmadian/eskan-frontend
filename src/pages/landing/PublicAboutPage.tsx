@@ -133,11 +133,7 @@ function UnitSection({
             <p className="whitespace-pre-wrap text-sm leading-8 text-ink-600">
               {unit.description}
             </p>
-          ) : (
-            <p className="text-sm leading-8 text-ink-400">
-              {t("landing.about.noDescription")}
-            </p>
-          )}
+          ) : null}
           <div className="mt-5 flex flex-wrap gap-2">
             {unit.phone ? (
               latinPhone ? (

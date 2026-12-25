@@ -1,4 +1,4 @@
-import { Home, KeyRound, Lock, LogIn, User, UserPlus } from 'lucide-react'
+import { KeyRound, Lock, LogIn, User, UserPlus } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
@@ -42,18 +42,11 @@ export function LoginPage() {
   }
 
   return (
-    <AuthGuestLayout pilgrimage>
+    <AuthGuestLayout pilgrimage showHomeLink>
       <FormCard
         icon={KeyRound}
         title={t('auth.loginTitle')}
         subtitle={t('auth.loginSubtitle')}
-        stackAction
-        action={
-          <Button type="button" variant="ghost" data-page-back onClick={() => navigate('/')}>
-            <Home className="size-4 text-teal-800" aria-hidden />
-            {t('landing.nav.home')}
-          </Button>
-        }
       >
         <AppForm className={formCardBodyClassName} onSubmit={onSubmit} autoFocusFirst>
           <FormField icon={User} label={t('auth.username')} htmlFor="username">

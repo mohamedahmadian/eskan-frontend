@@ -4,12 +4,14 @@ import {
 import { useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
+import { useAuth } from '../../auth/AuthProvider'
+import { publicHomePath } from '../../lib/public-paths'
+import { PublicationCover } from '../../components/brand/PublicationCover'
 import { Shamsa } from '../../components/brand/Shamsa'
 import { DateText } from '../../components/ui/DateText'
 import { LoadingState } from '../../components/ui/Form'
 import { FormEmptyHint } from '../../components/ui/FormLayout'
 import { languageDir } from '../../i18n'
-import { getImageUrl } from '../../lib/api'
 import type { AnnouncementAudience, HeadquartersAnnouncement, HeadquartersNews } from '../../types/app'
 import { LandingShell } from './LandingShell'
 import { ShrineScene } from './ShrineScene'
@@ -61,9 +63,11 @@ function PublicationArticle({ item }: { item: Publication }) {
         <div className="publication-ornament" aria-hidden>
           <Shamsa className="size-7" />
         </div>
-        {!announcement && item.imageId && (
-          <img className="publication-cover" src={getImageUrl(item.imageId)} alt="" />
-        )}
+        <PublicationCover
+          imageId={'imageId' in item ? item.imageId : null}
+          loading="eager"
+          className={`publication-cover${'imageId' in item && item.imageId ? '' : ' publication-cover-default'}`}
+        />
         {!announcement && item.summary && (
           <p className="publication-summary">{item.summary}</p>
         )}
@@ -81,6 +85,7 @@ export function PublicationLayout({
   error?: string
 }) {
   const { t } = useTranslation()
+  const { user } = useAuth()
   const { pathname } = useLocation()
 
   useLayoutEffect(() => {
@@ -91,7 +96,7 @@ export function PublicationLayout({
     <LandingShell>
       <div className="mx-auto w-full max-w-6xl space-y-4 px-4 pt-5 pb-14 sm:px-8 sm:pt-8">
         <Link
-          to="/"
+          to={publicHomePath(Boolean(user))}
           data-page-back
           className="inline-flex min-h-10 items-center gap-2 rounded-xl text-sm font-medium text-teal-800 hover:underline"
         >

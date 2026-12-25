@@ -1,4 +1,4 @@
-import { Check, Search, UserCheck, UserRound, X } from 'lucide-react'
+import { Check, Search, UserCheck, UserRound, UserRoundPlus, X } from 'lucide-react'
 import { useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { localizeDigits } from '../../lib/datetime'
@@ -8,6 +8,7 @@ import { Button, FormField, fieldClassName } from '../../components/ui/Form'
 import { PaginationBar, TableCard } from '../../components/ui/ListControls'
 import { api, getApiErrorMessage } from '../../lib/api'
 import type { ManagedUser, OrgUnitManager, Paginated } from '../../types/app'
+import { UnitManagerCreateModal } from './UnitManagerCreateModal'
 
 export type UnitManagerChoice = OrgUnitManager
 
@@ -32,6 +33,7 @@ export function UnitManagerPicker({
   const [term, setTerm] = useState('')
   const [q, setQ] = useState('')
   const [page, setPage] = useState(1)
+  const [createOpen, setCreateOpen] = useState(false)
 
   const query = useQuery({
     queryKey: ['users', 'unit-manager-picker', q, page],
@@ -108,10 +110,16 @@ export function UnitManagerPicker({
             onKeyDown={onSearchKeyDown}
             placeholder={t('orgUnits.managerSearchPlaceholder')}
           />
-          <Button type="button" className="shrink-0 sm:min-w-28" onClick={runSearch}>
-            <Search className="size-4" aria-hidden />
-            {t('common.search')}
-          </Button>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Button type="button" className="sm:min-w-28" onClick={runSearch}>
+              <Search className="size-4" aria-hidden />
+              {t('common.search')}
+            </Button>
+            <Button type="button" variant="soft" onClick={() => setCreateOpen(true)}>
+              <UserRoundPlus className="size-4" aria-hidden />
+              {t('orgUnits.addManager')}
+            </Button>
+          </div>
         </div>
       </FormField>
 
@@ -190,6 +198,15 @@ export function UnitManagerPicker({
       ) : (
         <p className="text-sm text-ink-500">{t('orgUnits.managerSearchHint')}</p>
       )}
+      {createOpen ? (
+        <UnitManagerCreateModal
+          onClose={() => setCreateOpen(false)}
+          onCreated={(user) => {
+            onChange(toChoice(user))
+            setCreateOpen(false)
+          }}
+        />
+      ) : null}
     </div>
   )
 }

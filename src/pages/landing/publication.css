@@ -136,6 +136,16 @@
   background: #f4f8f6;
 }
 
+.publication-cover-default {
+  width: min(100%, 22rem);
+  aspect-ratio: 1;
+  max-height: none;
+  object-fit: cover;
+  background:
+    linear-gradient(130deg, #e1f8f1ee, #fafffdee 50%, #c2f2edda),
+    var(--girih);
+}
+
 .publication-summary {
   margin-bottom: 1.5rem;
   padding: .75rem 1.25rem;

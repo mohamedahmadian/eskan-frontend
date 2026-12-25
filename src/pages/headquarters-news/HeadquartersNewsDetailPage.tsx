@@ -16,9 +16,10 @@ import {
   FormSectionTitle,
 } from '../../components/ui/FormLayout'
 import { DateText } from '../../components/ui/DateText'
+import { PublicationCover } from '../../components/brand/PublicationCover'
 import { useConfirmDelete } from '../../hooks/useConfirmDelete'
 import { languageDir } from '../../i18n'
-import { api, getImageUrl } from '../../lib/api'
+import { api } from '../../lib/api'
 import type { HeadquartersNews } from '../../types/app'
 import { PublishStatus } from './PublishStatus'
 
@@ -54,13 +55,10 @@ export function HeadquartersNewsDetailPage() {
         <div className="space-y-6 p-5 sm:p-6">
           <section>
             <FormSectionTitle icon={Newspaper}>{t('headquartersNews.persianContent')}</FormSectionTitle>
-            {item.imageId ? (
-              <img
-                src={getImageUrl(item.imageId)}
-                alt=""
-                className="mb-3 h-52 w-full rounded-2xl object-cover"
-              />
-            ) : null}
+            <PublicationCover
+              imageId={item.imageId}
+              className="mb-3 h-52 w-full rounded-2xl object-cover"
+            />
             <div className="grid gap-2 sm:grid-cols-2 sm:gap-3">
               <FormFactTile
                 icon={Type}

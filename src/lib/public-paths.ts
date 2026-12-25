@@ -4,9 +4,16 @@ const PUBLIC_LANDING_PREFIXES = [
   '/announcements/',
 ] as const
 
+export const PUBLIC_SITE_PATH = '/site'
+
+export function publicHomePath(loggedIn: boolean) {
+  return loggedIn ? PUBLIC_SITE_PATH : '/'
+}
+
 export function isPublicSessionPath(pathname: string) {
   return (
     pathname === '/' ||
+    pathname === PUBLIC_SITE_PATH ||
     pathname === '/about' ||
     pathname === '/contact' ||
     PUBLIC_LANDING_PREFIXES.some((prefix) => pathname.startsWith(prefix)) ||

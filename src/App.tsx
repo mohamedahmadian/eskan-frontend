@@ -27,6 +27,7 @@ const PublicAccommodationIntroducePage = lazyPage(() => import("./pages/landing/
 const PublicAnnouncementPage = lazyPage(() => import("./pages/landing/PublicAnnouncementPage").then(m => m.PublicAnnouncementPage));
 const PublicContactPage = lazyPage(() => import("./pages/landing/PublicContactPage").then(m => m.PublicContactPage));
 const PublicNewsPage = lazyPage(() => import("./pages/landing/PublicNewsPage").then(m => m.PublicNewsPage));
+const PublicSiteHomePage = lazyPage(() => import("./routes/HomePage").then(m => m.PublicSiteHomePage));
 const PublicAccommodationPage = lazyPage(() => import("./pages/public-places/PublicAccommodationPage").then(m => m.PublicAccommodationPage));
 const PublicWalkingStationPage = lazyPage(() => import("./pages/public-places/PublicWalkingStationPage").then(m => m.PublicWalkingStationPage));
 const PublicProfilePage = lazyPage(() => import("./pages/public-profile/PublicProfilePage").then(m => m.PublicProfilePage));
@@ -71,6 +72,7 @@ export default function App() {
               <Suspense fallback={<LoadingState variant="fullscreen" />}>
                 <Routes>
                   <Route path="/" element={<HomePage />} />
+                  <Route path="/site" element={<PublicSiteHomePage />} />
                   <Route path="/news/:id" element={<PublicNewsPage />} />
                   <Route
                     path="/announcements/:id"

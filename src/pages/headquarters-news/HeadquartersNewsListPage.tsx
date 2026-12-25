@@ -2,6 +2,7 @@ import { Filter, Newspaper, Plus } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { PublicationCover } from '../../components/brand/PublicationCover'
 import { DateText } from '../../components/ui/DateText'
 import { Button, FormField, PageHeader, listShellClassName } from '../../components/ui/Form'
 import {
@@ -120,7 +121,9 @@ export function HeadquartersNewsListPage() {
               <tr key={item.id} className="border-t border-line">
                 <td className="px-4 py-3">
                   <span className="inline-flex items-center gap-2">
-                    <Newspaper className="size-4 shrink-0 text-teal-600" aria-hidden />
+                    <span className="grid size-10 shrink-0 overflow-hidden rounded-xl">
+                      <PublicationCover imageId={item.imageId} />
+                    </span>
                     <span>
                       <span className="block">{item.title}</span>
                       {item.summary ? (

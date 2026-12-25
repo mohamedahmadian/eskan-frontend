@@ -2,8 +2,6 @@ import {
   ArrowLeft,
   Building2,
   CalendarDays,
-  Megaphone,
-  Newspaper,
   ScrollText,
   Tent,
   Users,
@@ -14,11 +12,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
+import { PublicationCover } from "../components/brand/PublicationCover";
 import { Shamsa } from "../components/brand/Shamsa";
 import { DateText } from "../components/ui/DateText";
 import { FormEmptyHint } from "../components/ui/FormLayout";
 import { languageDir } from "../i18n";
-import { api, getImageUrl } from "../lib/api";
+import { api } from "../lib/api";
 import { withNext } from "../lib/auth-redirect";
 import { currentPersianYear, formatNumber } from "../lib/datetime";
 import type {
@@ -152,15 +151,11 @@ export function LandingPage() {
             <p className="mx-auto max-w-md text-base leading-8 text-[#465f68] md:mx-0 lg:text-lg">
               {t("landing.heroSubtitle")}
             </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-start lg:gap-6">
+            <div className="mt-6 flex flex-wrap items-center justify-center md:justify-start">
               <Link to={pilgrimageTo} className="landing-cta">
                 <ScrollText className="size-5 shrink-0" aria-hidden />
                 {t("landing.pilgrimage.heroAction", { year: pilgrimageYear })}
                 <ArrowLeft className="size-4 shrink-0 ltr:rotate-180" aria-hidden />
-              </Link>
-              <Link to="/participations" className="inline-flex min-h-11 items-center gap-2 font-bold text-teal-800 hover:underline">
-                <Shamsa className="size-5" />
-                {t("landing.nav.participations")}
               </Link>
             </div>
           </div>
@@ -203,17 +198,12 @@ export function LandingPage() {
                 {news.data.slice(0, 3).map((item) => (
                   <li key={item.id}>
                     <Link to={`/news/${item.id}`} className="landing-news-link group">
-                      <span className="landing-news-cover grid shrink-0 place-items-center overflow-hidden rounded-2xl">
-                        {item.imageId ? (
-                          <img
-                            src={getImageUrl(item.imageId)}
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                            fetchPriority="low"
-                            className="size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
-                          />
-                        ) : <Newspaper className="size-7 text-teal-800" aria-hidden />}
+                      <span className="landing-news-cover grid shrink-0 overflow-hidden rounded-2xl">
+                        <PublicationCover
+                          imageId={item.imageId}
+                          fetchPriority="low"
+                          className="size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+                        />
                       </span>
                       <div className="min-w-0 flex-1">
                         <span className="flex items-center gap-1.5 text-xs text-teal-800">
@@ -290,10 +280,10 @@ export function LandingPage() {
                     <Link
                       key={item.id}
                       to={`/announcements/${item.id}`}
-                      className="group flex items-start gap-3 rounded-2xl bg-cream-50 px-4 py-4 transition hover:bg-teal-50"
+                      className="group flex items-center gap-3 rounded-2xl bg-cream-50 px-4 py-4 transition hover:bg-teal-50"
                     >
-                      <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
-                        <Megaphone className="size-4" aria-hidden />
+                      <span className="landing-news-cover mt-0.5 grid shrink-0 overflow-hidden rounded-2xl">
+                        <PublicationCover className="size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="inline-flex items-center gap-2 text-xs text-ink-400">

@@ -4,6 +4,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
   FolderOpen,
+  Globe,
   HandHeart,
   LogOut,
   Menu,
@@ -33,6 +34,7 @@ import { api, getImageUrl } from "../../lib/api";
 import { getNavIcon } from "../../lib/icons";
 import { formatNumber } from "../../lib/datetime";
 import { isSidebarMenuActive } from "../../lib/nav-path";
+import { PUBLIC_SITE_PATH } from "../../lib/public-paths";
 import { useHeadquartersSummary } from "../../hooks/useHeadquartersSummary";
 import { PageBreadcrumb } from "./PageBreadcrumb";
 import { PlacementSolverLive } from "../../pages/placements/PlacementSolverLive";
@@ -1005,6 +1007,15 @@ export function DashboardLayout({ children }: { children?: ReactNode }) {
                 modules={navModules}
               />
               <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+                <Link
+                  to={PUBLIC_SITE_PATH}
+                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-teal-400 bg-white px-2.5 py-2 text-sm font-medium text-ink-700 shadow-[0_4px_12px_rgba(46,189,182,0.16)] transition hover:bg-teal-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 sm:px-3 sm:py-2.5"
+                  aria-label={t("nav.viewWebsite")}
+                  title={t("nav.viewWebsite")}
+                >
+                  <Globe className="size-4 text-teal-700" aria-hidden />
+                  <span className="hidden md:inline">{t("nav.viewWebsite")}</span>
+                </Link>
                 <HeaderToday />
                 <UserMenu />
               </div>

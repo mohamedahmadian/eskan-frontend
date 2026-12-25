@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, LogIn, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Home, LogIn, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
@@ -10,6 +10,7 @@ import { AppLogo } from '../brand/AppLogo'
 import { Shamsa } from '../brand/Shamsa'
 import { AdminFooter } from '../layout/AdminFooter'
 import { LocaleSwitcher } from '../layout/LocaleSwitcher'
+import { Button } from '../ui/Form'
 import './auth-guest.css'
 
 export function AuthGuestLayout({
@@ -18,15 +19,18 @@ export function AuthGuestLayout({
   full = false,
   pilgrimage = false,
   showAuthLinks = false,
+  showHomeLink = false,
 }: {
   children: ReactNode
   wide?: boolean
   full?: boolean
   pilgrimage?: boolean
   showAuthLinks?: boolean
+  showHomeLink?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
+  const navigate = useNavigate()
   const { title: brandTitle, name: brandName, logoSrc, branding } = useBrandDisplay()
 
   return (
@@ -50,6 +54,17 @@ export function AuthGuestLayout({
             </div>
           </Link>
           <div className="ms-auto flex shrink-0 items-center gap-2">
+            {showHomeLink ? (
+              <Button
+                type="button"
+                variant="ghost"
+                data-page-back
+                onClick={() => navigate('/')}
+              >
+                <Home className="size-4 text-teal-800" aria-hidden />
+                {t('landing.nav.home')}
+              </Button>
+            ) : null}
             <LocaleSwitcher compact={pilgrimage} />
           </div>
         </div>

@@ -11,6 +11,7 @@ import {
 } from '../../components/ui/Form'
 import { FormCard, FormEmptyHint, FormFactTile, FormSectionTitle } from '../../components/ui/FormLayout'
 import { DateText } from '../../components/ui/DateText'
+import { PublicationCover } from '../../components/brand/PublicationCover'
 import { useConfirmDelete } from '../../hooks/useConfirmDelete'
 import { languageDir } from '../../i18n'
 import { api } from '../../lib/api'
@@ -53,6 +54,7 @@ export function HeadquartersAnnouncementDetailPage() {
             <FormSectionTitle icon={Megaphone}>
               {t('headquartersAnnouncements.persianContent')}
             </FormSectionTitle>
+            <PublicationCover className="mb-3 h-52 w-full rounded-2xl object-cover" />
             <div className="grid gap-2 sm:grid-cols-2 sm:gap-3">
               <FormFactTile
                 icon={Type}

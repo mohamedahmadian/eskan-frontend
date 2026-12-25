@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <radialGradient id="islc-sky" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#fffdf6"/>
+      <stop offset="38%" stop-color="#e7faf4"/>
+      <stop offset="72%" stop-color="#b8ece4"/>
+      <stop offset="100%" stop-color="#7fd4cb"/>
+    </radialGradient>
+    <linearGradient id="islc-wash" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#e1f8f1" stop-opacity=".9"/>
+      <stop offset=".5" stop-color="#fffdf4" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#c5efeb" stop-opacity=".85"/>
+    </linearGradient>
+    <radialGradient id="islc-goldGlow" cx="50%" cy="48%" r="42%">
+      <stop offset="0%" stop-color="#fff6d0"/>
+      <stop offset="45%" stop-color="#f0d48a" stop-opacity=".55"/>
+      <stop offset="100%" stop-color="#d5af69" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="islc-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#b76c20"/>
+      <stop offset=".22" stop-color="#ffce61"/>
+      <stop offset=".48" stop-color="#fff3ac"/>
+      <stop offset=".72" stop-color="#e99927"/>
+      <stop offset="1" stop-color="#c46818"/>
+    </linearGradient>
+    <linearGradient id="islc-goldStroke" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff3c4"/>
+      <stop offset=".4" stop-color="#e8c37a"/>
+      <stop offset="1" stop-color="#ad7d32"/>
+    </linearGradient>
+    <linearGradient id="islc-teal" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#17647a"/>
+      <stop offset=".35" stop-color="#41c8c3"/>
+      <stop offset=".62" stop-color="#2ebdb6"/>
+      <stop offset="1" stop-color="#114f67"/>
+    </linearGradient>
+    <pattern id="islc-girih" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M24 0 31 7H41V17L48 24 41 31V41H31L24 48 17 41H7V31L0 24 7 17V7H17Z" stroke="#2ebdb6" stroke-opacity=".28" stroke-width=".8"/>
+      <path d="M17 7 24 14 31 7V17H41L34 24 41 31H31V41L24 34 17 41V31H7L14 24 7 17H17Z" stroke="#349c9e" stroke-opacity=".22" stroke-width=".7"/>
+      <path d="M24 17.5 26 22 30.5 24 26 26 24 30.5 22 26 17.5 24 22 22Z" fill="#d5af69" fill-opacity=".35"/>
+    </pattern>
+    <path id="islc-star8" d="M0-46 8-12 46 0 8 12 0 46-8 12-46 0-8-12Z"/>
+    <path id="islc-star16" d="M0-72 10.5-28.5 28.5-66.2 16.5-22.5 66.2-28.5 22.5-16.5 72 0 28.5 10.5 66.2 28.5 22.5 16.5 28.5 66.2 10.5 28.5 0 72-10.5 28.5-28.5 66.2-16.5 22.5-66.2 28.5-22.5 16.5-72 0-28.5-10.5-66.2-28.5-22.5-16.5-28.5-66.2-10.5-28.5Z"/>
+    <path id="islc-petal" d="M0-86C8-58 18-38 0-8-18-38-8-58 0-86Z"/>
+    <path id="islc-arabesque" d="M0 0C18-22 42-18 52-4 38-8 22 4 12 18 28 2 48 8 58 22 36 8 16 18 0 36 16 18 36 8 58 22 48 8 28 2 12 18 22 4 38-8 52-4 42-18 18-22 0 0Z"/>
+    <clipPath id="islc-disc">
+      <circle cx="200" cy="200" r="168"/>
+    </clipPath>
+  </defs>
+
+  <rect width="400" height="400" fill="url(#islc-sky)"/>
+  <rect width="400" height="400" fill="url(#islc-girih)"/>
+  <rect width="400" height="400" fill="url(#islc-wash)"/>
+
+  <g clip-path="url(#islc-disc)">
+    <circle cx="200" cy="200" r="168" fill="#eefaf6" fill-opacity=".55"/>
+    <circle cx="200" cy="200" r="168" fill="url(#islc-girih)" opacity=".85"/>
+  </g>
+
+  <circle cx="200" cy="200" r="168" stroke="url(#islc-goldStroke)" stroke-width="3.2"/>
+  <circle cx="200" cy="200" r="158" stroke="#2ebdb6" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="3 5"/>
+  <circle cx="200" cy="200" r="148" stroke="#d5af69" stroke-opacity=".55" stroke-width="1.4"/>
+
+  <g transform="translate(200 200)" fill="none">
+    <use href="#islc-star16" stroke="#2ebdb6" stroke-opacity=".55" stroke-width="1.2" fill="#c5efe8" fill-opacity=".35"/>
+    <g fill="url(#islc-teal)" fill-opacity=".18">
+      <use href="#islc-petal"/>
+      <use href="#islc-petal" transform="rotate(22.5)"/>
+      <use href="#islc-petal" transform="rotate(45)"/>
+      <use href="#islc-petal" transform="rotate(67.5)"/>
+      <use href="#islc-petal" transform="rotate(90)"/>
+      <use href="#islc-petal" transform="rotate(112.5)"/>
+      <use href="#islc-petal" transform="rotate(135)"/>
+      <use href="#islc-petal" transform="rotate(157.5)"/>
+      <use href="#islc-petal" transform="rotate(180)"/>
+      <use href="#islc-petal" transform="rotate(202.5)"/>
+      <use href="#islc-petal" transform="rotate(225)"/>
+      <use href="#islc-petal" transform="rotate(247.5)"/>
+      <use href="#islc-petal" transform="rotate(270)"/>
+      <use href="#islc-petal" transform="rotate(292.5)"/>
+      <use href="#islc-petal" transform="rotate(315)"/>
+      <use href="#islc-petal" transform="rotate(337.5)"/>
+    </g>
+    <g stroke="url(#islc-goldStroke)" stroke-width="1.15">
+      <use href="#islc-petal"/>
+      <use href="#islc-petal" transform="rotate(22.5)"/>
+      <use href="#islc-petal" transform="rotate(45)"/>
+      <use href="#islc-petal" transform="rotate(67.5)"/>
+      <use href="#islc-petal" transform="rotate(90)"/>
+      <use href="#islc-petal" transform="rotate(112.5)"/>
+      <use href="#islc-petal" transform="rotate(135)"/>
+      <use href="#islc-petal" transform="rotate(157.5)"/>
+      <use href="#islc-petal" transform="rotate(180)"/>
+      <use href="#islc-petal" transform="rotate(202.5)"/>
+      <use href="#islc-petal" transform="rotate(225)"/>
+      <use href="#islc-petal" transform="rotate(247.5)"/>
+      <use href="#islc-petal" transform="rotate(270)"/>
+      <use href="#islc-petal" transform="rotate(292.5)"/>
+      <use href="#islc-petal" transform="rotate(315)"/>
+      <use href="#islc-petal" transform="rotate(337.5)"/>
+    </g>
+  </g>
+
+  <circle cx="200" cy="200" r="78" fill="url(#islc-goldGlow)"/>
+  <g transform="translate(200 200)">
+    <use href="#islc-star8" fill="#2ebdb6" fill-opacity=".22" stroke="#1a8f8a" stroke-width="1.3"/>
+    <path d="M0-58Q4-8 48 0Q4 8 0 58Q-4 8-48 0Q-4-8 0-58Z" fill="url(#islc-gold)" opacity=".92"/>
+    <circle r="22" fill="#fffdf3"/>
+    <circle r="22" stroke="url(#islc-goldStroke)" stroke-width="2"/>
+    <path d="M0-16Q1.2-1.6 14 0Q1.2 1.6 0 16Q-1.2 1.6-14 0Q-1.2-1.6 0-16Z" fill="url(#islc-teal)"/>
+    <circle r="5.5" fill="#ffd565"/>
+    <circle r="2.2" fill="#fff6cb"/>
+  </g>
+
+  <g fill="#2ebdb6" fill-opacity=".28" stroke="#ad7d32" stroke-opacity=".55" stroke-width=".9">
+    <use href="#islc-arabesque" transform="translate(42 42) scale(.55)"/>
+    <use href="#islc-arabesque" transform="translate(358 42) scale(-.55 .55)"/>
+    <use href="#islc-arabesque" transform="translate(42 358) scale(.55 -.55)"/>
+    <use href="#islc-arabesque" transform="translate(358 358) scale(-.55)"/>
+  </g>
+</svg>
